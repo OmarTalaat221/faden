@@ -1,6 +1,6 @@
 export const stats = [
-  { value: "48+", label: "Years Excellence" },
-  { value: "40+", label: "Projects Delivered" },
-  { value: "100%", label: "Client Satisfaction" },
-  { value: "1000+", label: "Expert Team" },
+  { key: "years", value: "48+" },
+  { key: "projectsDelivered", value: "40+" },
+  { key: "satisfaction", value: "100%" },
+  { key: "team", value: "1000+" },
 ];

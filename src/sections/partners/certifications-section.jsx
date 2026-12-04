@@ -3,10 +3,12 @@
 import ImageModal from "@/components/common/image-modal";
 import Container from "@/components/layout/container";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { partnersData } from "./data";
 
 export default function CertificationsSection() {
+  const t = useTranslations("partners.certifications");
   const { certifications } = partnersData;
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -65,10 +67,10 @@ export default function CertificationsSection() {
                 <button
                   type="button"
                   onClick={() => openModal(i)}
-                  aria-label={`View ${cert.title} certificate`}
+                  aria-label={t("ariaViewCert", { title: cert.title })}
                   className="mt-4 inline-flex min-w-[110px] items-center justify-center rounded-md border border-[var(--brand-primary)] px-6 py-2 text-xs font-medium text-[var(--brand-primary)] transition-all duration-300 hover:bg-[var(--brand-primary)] hover:text-white sm:text-[13px] lg:text-sm"
                 >
-                  View
+                  {t("view")}
                 </button>
               </div>
             ))}

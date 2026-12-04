@@ -1,5 +1,6 @@
 import CtaSection from "@/components/common/cta-section";
 import PageBanner from "@/components/common/page-banner";
+import { getTranslations } from "next-intl/server";
 import NewsListSection from "./news-list-section";
 
 /**
@@ -10,14 +11,15 @@ import NewsListSection from "./news-list-section";
  * what the page is, and a second block of scene-setting above a list of
  * headlines only delays them.
  */
-export default function NewsPage({ items, meta }) {
+export default async function NewsPage({ items, meta }) {
   const banner = meta?.banner ?? {};
   const cta = meta?.cta ?? {};
+  const t = await getTranslations("news.page");
 
   return (
     <>
       <PageBanner
-        title={banner.title || "News"}
+        title={banner.title || t("bannerTitleFallback")}
         subtitle={banner.subtitle}
         backgroundImage={banner.image}
       />
@@ -29,7 +31,7 @@ export default function NewsPage({ items, meta }) {
         subtitle={cta.subtitle}
         backgroundImage={cta.image}
         primaryButton={
-          cta.primaryButton || { label: "Contact Us", href: "/contact" }
+          cta.primaryButton || { label: t("contactUs"), href: "/contact" }
         }
         secondaryButton={null}
       />

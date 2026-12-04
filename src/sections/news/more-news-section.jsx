@@ -1,6 +1,7 @@
 import Container from "@/components/layout/container";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { formatNewsDate } from "@/lib/news/data";
 
@@ -15,22 +16,27 @@ import { formatNewsDate } from "@/lib/news/data";
  * It renders nothing when there is nothing else to show, which is the case
  * on a site with one story on it.
  */
-export default function MoreNewsSection({ items = [] }) {
+export default async function MoreNewsSection({ items = [] }) {
   if (!items.length) return null;
+
+  const [t, locale] = await Promise.all([
+    getTranslations("news.moreNews"),
+    getLocale(),
+  ]);
 
   return (
     <section className="border-t border-[var(--foreground)]/12 py-12 md:py-16">
       <Container>
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm">
-            More news
+            {t("heading")}
           </h2>
 
           <Link
             href="/news"
             className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--foreground)] transition-colors duration-300 hover:text-[var(--brand-primary)]"
           >
-            All news
+            {t("allNews")}
             <span
               aria-hidden
               className="h-px w-5 bg-current transition-all duration-300 ease-out group-hover:w-8"
@@ -40,7 +46,7 @@ export default function MoreNewsSection({ items = [] }) {
 
         <ul className="mt-7 grid gap-7 sm:grid-cols-2 md:mt-9 lg:grid-cols-3 lg:gap-9">
           {items.map((item) => {
-            const date = formatNewsDate(item);
+            const date = formatNewsDate(item, locale);
 
             return (
               <li key={item.id ?? item.slug}>

@@ -5,7 +5,8 @@ import Container from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
@@ -31,6 +32,7 @@ function createMasonryColumns(items, columnsCount) {
 }
 
 function GalleryColumn({ items, sizes, currentPage }) {
+  const t = useTranslations("gallery");
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
       {items.map((item) => {
@@ -47,7 +49,7 @@ function GalleryColumn({ items, sizes, currentPage }) {
             className={`group relative block w-full overflow-hidden rounded-[5px] ${
               item.isTall ? "aspect-[2/3]" : "aspect-[4/3]"
             }`}
-            aria-label={`View ${item.alt}`}
+            aria-label={t("ariaViewImage", { alt: item.alt })}
           >
             <RevealImage
               delay={150}
@@ -91,6 +93,7 @@ function buildPages(current, total) {
 }
 
 export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryMeta: GALLERY_PAGE_META }) {
+  const t = useTranslations("gallery");
   const { itemsPerPage } = GALLERY_PAGE_META;
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -156,14 +159,14 @@ export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryM
 
         {totalPages > 1 && (
           <nav
-            aria-label="Gallery pagination"
+            aria-label={t("ariaPagination")}
             className="mt-10 flex items-center justify-center gap-1.5 sm:mt-12 sm:gap-2"
           >
             <button
               type="button"
               onClick={() => goTo(page - 1)}
               disabled={page === 1}
-              aria-label="Previous page"
+              aria-label={t("ariaPrevPage")}
               className={cn(
                 "grid size-9 place-items-center rounded-md text-[var(--muted-foreground)] transition-colors sm:size-10",
                 page === 1
@@ -188,7 +191,7 @@ export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryM
                   key={p}
                   href={buildHref(p)}
                   scroll={false}
-                  aria-label={`Page ${p}`}
+                  aria-label={t("ariaPage", { page: p })}
                   aria-current={p === page ? "page" : undefined}
                   className={cn(
                     "grid size-9 place-items-center rounded-md text-sm font-semibold transition-colors sm:size-10",
@@ -206,7 +209,7 @@ export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryM
               type="button"
               onClick={() => goTo(page + 1)}
               disabled={page === totalPages}
-              aria-label="Next page"
+              aria-label={t("ariaNextPage")}
               className={cn(
                 "grid size-9 place-items-center rounded-md text-[var(--muted-foreground)] transition-colors sm:size-10",
                 page === totalPages

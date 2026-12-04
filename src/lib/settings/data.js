@@ -7,13 +7,20 @@
 
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { getLocale } from "next-intl/server";
 
 import { apiGet } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 import { getVisibility } from "./visibility";
 
 // Cached for the render: the footer, the layout and several pages all read
-// settings, and with caching off each call was its own round trip.
-export const getSettings = cache(async () => apiGet("/settings"));
+// settings, and with caching off each call was its own round trip. The cache
+// is per request, so it stays correct even though the resolved locale is
+// baked into the result.
+export const getSettings = cache(async () => {
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet("/settings"), locale);
+});
 
 /** The visibility flags on their own, for pages that need nothing else. */
 export async function getSiteVisibility() {

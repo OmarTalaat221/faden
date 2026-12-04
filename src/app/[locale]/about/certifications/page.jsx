@@ -1,4 +1,5 @@
-﻿import { requirePageVisible } from "@/lib/settings/data";
+﻿import { getTranslations } from "next-intl/server";
+import { requirePageVisible } from "@/lib/settings/data";
 import PageBanner from "@/components/common/page-banner";
 import { certificationsData } from "@/sections/about-certifications/data";
 import IntroSection from "@/sections/about-certifications/intro-section";
@@ -30,14 +31,15 @@ export default async function CertificationsPage() {
   await requirePageVisible("certifications");
 
   const { banner } = certificationsData;
+  const t = await getTranslations("about.certifications.banner");
 
   return (
     <main className="relative w-full overflow-hidden bg-white">
 
       {/* Page Banner */}
       <PageBanner
-        title={banner.title}
-        subtitle={banner.subtitle}
+        title={t("title")}
+        subtitle={t("subtitle")}
         backgroundImage={banner.backgroundImage}
       />
 

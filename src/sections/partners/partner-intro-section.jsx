@@ -58,7 +58,7 @@ export default function PartnerIntroSection({ intro }) {
               </p>
 
               {/* Bullets - max 18px */}
-              <ul className="mt-5 list-disc space-y-2 pl-5 text-sm font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-[15px] md:text-base lg:text-[17px] xl:text-lg">
+              <ul className="mt-5 list-disc space-y-2 ps-5 text-sm font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-[15px] md:text-base lg:text-[17px] xl:text-lg">
                 {intro.bullets.map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}

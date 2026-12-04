@@ -3,6 +3,7 @@
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -11,7 +12,9 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
+  const t = useTranslations("projectDetail");
   const total = photos.length;
+  const displayTitle = title || t("photos.projectFallback");
 
   const goPrev = useCallback(
     () => onNavigate((index - 1 + total) % total),
@@ -41,12 +44,12 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${title || "Project"} photos`}
+      aria-label={t("photos.dialogAriaLabel", { title: displayTitle })}
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
     >
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t("photos.close")}
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-black/85 backdrop-blur-sm"
         tabIndex={-1}
@@ -55,8 +58,8 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close viewer"
-        className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6 sm:top-6"
+        aria-label={t("photos.closeViewer")}
+        className="absolute end-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:end-6 sm:top-6"
       >
         <X size={20} />
       </button>
@@ -64,7 +67,7 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
       <button
         type="button"
         onClick={goPrev}
-        aria-label="Previous photo"
+        aria-label={t("photos.previousPhoto")}
         className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-4 sm:size-12"
       >
         <ChevronLeft size={22} />
@@ -73,7 +76,7 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
       <button
         type="button"
         onClick={goNext}
-        aria-label="Next photo"
+        aria-label={t("photos.nextPhoto")}
         className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-4 sm:size-12"
       >
         <ChevronRight size={22} />
@@ -82,7 +85,7 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
       <div className="relative z-[5] aspect-[4/3] w-full max-w-3xl">
         <Image
           src={photos[index]}
-          alt={`${title || "Project"} photo ${index + 1}`}
+          alt={t("photos.photoAlt", { title: displayTitle, num: index + 1 })}
           fill
           sizes="(max-width: 768px) 100vw, 768px"
           className="object-contain"
@@ -98,7 +101,10 @@ function PhotoLightbox({ photos, title, index, onClose, onNavigate }) {
 }
 
 export default function ProjectPhotosSection({ photos = [], title, caption }) {
+  const t = useTranslations("projectDetail");
   const [openIndex, setOpenIndex] = useState(-1);
+  const displayTitle = title || t("photos.projectFallback");
+  const displayTitleLower = title || t("photos.projectFallbackLower");
 
   if (!photos.length) return null;
 
@@ -106,11 +112,10 @@ export default function ProjectPhotosSection({ photos = [], title, caption }) {
     <section className="relative bg-white py-7 sm:py-8 md:py-10">
       <Container>
         <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px]">
-          PROJECT PHOTOS
+          {t("photos.label")}
         </p>
         <p className="mt-3 text-base font-normal text-[var(--muted-foreground)] sm:text-lg md:text-xl">
-          {caption ||
-            "A Closer Look: Exploring the Design and Construction Milestones."}
+          {caption || t("photos.captionDefault")}
         </p>
 
         <div className="mt-8">
@@ -131,12 +136,15 @@ export default function ProjectPhotosSection({ photos = [], title, caption }) {
                 <button
                   type="button"
                   onClick={() => setOpenIndex(i)}
-                  aria-label={`Open ${title || "project"} photo ${i + 1}`}
+                  aria-label={t("photos.openPhotoAriaLabel", {
+                    title: displayTitleLower,
+                    num: i + 1,
+                  })}
                   className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg"
                 >
                   <Image
                     src={photo}
-                    alt={`${title || "Project"} photo ${i + 1}`}
+                    alt={t("photos.photoAlt", { title: displayTitle, num: i + 1 })}
                     fill
                     sizes="(max-width: 768px) 60vw, (max-width: 1024px) 33vw, 300px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"

@@ -19,19 +19,24 @@
 // and in the browser.
 import sanitizeHtml from "sanitize-html";
 import { cache } from "react";
+import { getLocale } from "next-intl/server";
 
 import { apiGetOptional } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 import { LOCAL_NEWS, LOCAL_NEWS_META } from "@/content/news";
 
 /**
  * Every story, newest first. The API's if it has them, this repo's if not.
  *
  * Cached for the render: the article page reads the list as well as the
- * story, and the homepage band reads it too.
+ * story, and the homepage band reads it too. The cache is per request, so
+ * this stays correct even though the resolved locale is baked into the
+ * result.
  */
 export const getNewsList = cache(async () => {
+  const locale = await getLocale();
   const items = await apiGetOptional("/news");
-  const list = Array.isArray(items) ? items : LOCAL_NEWS;
+  const list = Array.isArray(items) ? pickLocaleDeep(items, locale) : LOCAL_NEWS;
 
   // Sorted here as well as on the server. The order a reader sees is the
   // point of a news page, and it should not depend on which of the two
@@ -50,8 +55,9 @@ export const getNewsList = cache(async () => {
  * file the API has replaced.
  */
 export async function getNewsItem(slug) {
+  const locale = await getLocale();
   const direct = await apiGetOptional(`/news/${encodeURIComponent(slug)}`);
-  if (direct) return direct;
+  if (direct) return pickLocaleDeep(direct, locale);
 
   const list = await getNewsList();
   return list.find((item) => item.slug === slug) ?? null;
@@ -59,7 +65,9 @@ export async function getNewsItem(slug) {
 
 /** The banner and contact copy at the top of the page. */
 export async function getNewsPageMeta() {
-  return (await apiGetOptional("/news/meta")) ?? LOCAL_NEWS_META;
+  const locale = await getLocale();
+  const meta = await apiGetOptional("/news/meta");
+  return pickLocaleDeep(meta ?? LOCAL_NEWS_META, locale);
 }
 
 /** The date to show and sort by: the one that was set, else when it was made. */
@@ -69,17 +77,20 @@ export function publishedAt(item) {
   return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date(0);
 }
 
+const NEWS_DATE_LOCALES = { en: "en-GB", ar: "ar-SA" };
+
 /**
  * The date as a reader sees it.
  *
- * The locale and the time zone are both fixed. Left to the machine, the
- * server would format in one and the browser in another, and React would
- * throw a hydration mismatch on a date that merely looked fine.
+ * The time zone is fixed; the locale used to format it is not, so an Arabic
+ * reader sees an Arabic date. Left to the machine, the server would format
+ * in one and the browser in another, and React would throw a hydration
+ * mismatch on a date that merely looked fine.
  */
-export function formatNewsDate(item) {
+export function formatNewsDate(item, locale = "en") {
   const date = publishedAt(item);
   if (date.getTime() === 0) return "";
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(NEWS_DATE_LOCALES[locale] || NEWS_DATE_LOCALES.en, {
     day: "numeric",
     month: "long",
     year: "numeric",

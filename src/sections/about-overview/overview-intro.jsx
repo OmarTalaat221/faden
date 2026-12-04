@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import Image from "next/image";
@@ -13,6 +14,7 @@ function toParts(paragraph) {
 }
 
 export default function OverviewIntro({ intro }) {
+  const t = useTranslations("about.overview");
   if (!intro) return null;
 
   const companyProfile = intro.companyProfile;
@@ -67,7 +69,7 @@ export default function OverviewIntro({ intro }) {
               {companyProfile && (
                 <div className="pt-2">
                   <DownloadButton href={companyProfile}>
-                    Download the company profile
+                    {t("downloadProfile")}
                   </DownloadButton>
                 </div>
               )}

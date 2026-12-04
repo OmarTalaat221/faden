@@ -485,6 +485,157 @@ neither is a code change.
 
 ---
 
+## 12. Arabic and English, in the same record
+
+**The problem.** The client wants the site fully bilingual, with a switcher,
+and the dashboard already lets the client type editorial copy in both
+languages at once. Every row-based text column today holds one string, not
+one per language, so there is nowhere to put the second half of what the
+client is typing.
+
+Both front ends are already built against the shape below. The site resolves
+a field to whichever language the visitor is reading in, falling back to
+whatever is there when a record is still a plain string; the dashboard shows
+a plain string in both language boxes rather than blank, so nothing looks
+lost the first time someone opens an old record. **Neither front end is
+blocked on this shipping** — this is the same situation News was in before
+its table existed: built, wired, and waiting.
+
+The shape is the same everywhere, nested, never a flat `_ar`/`_en` suffix:
+
+```json
+{ "ar": "النص بالعربية", "en": "The text in English" }
+```
+
+### Row-based columns that need to become `Json`
+
+```prisma
+model Project {
+  title    Json   // { ar, en } — was String
+  client   Json   // { ar, en } — was String
+  location Json   // { ar, en } — was String
+  // slug, img, status, partnershipType, country, order unchanged
+}
+
+model Service {
+  name           Json   // { ar, en } — was String
+  description    Json   // { ar, en } — was String
+  bannerSubtitle Json?  // { ar, en } — was String?
+  ctaTitle       Json?  // { ar, en } — was String?
+  ctaSubtitle    Json?  // { ar, en } — was String?
+  // slug, img, bannerImage, ctaBackgroundImage, order unchanged
+}
+
+model Client {
+  name Json   // { ar, en } — was String
+  // logo unchanged
+}
+
+model Equipment {
+  name Json   // { ar, en } — was String
+  // count, image, rotate unchanged
+}
+
+model GalleryImage {
+  alt Json   // { ar, en } — was String
+  // src, position unchanged
+}
+
+model WhyChooseFaden {
+  title    Json   // { ar, en } — was String
+  subtitle Json   // { ar, en } — was String
+  // type, content unchanged
+}
+```
+
+**One thing this list is not:** `Project.detail` and `Service.sections` are
+already `Json?` (the embedded detail page and its content blocks). Every
+bilingual field inside them — photo captions, paragraphs, key-project titles,
+info-table rows — already works today, the same as the blobs in the next
+section. Only the **flat columns** in the block above (`title`, `client`,
+`location` on `Project`; `name`, `description`, etc. on `Service`) need the
+migration.
+
+If `News` (§11) ships after this, build it bilingual from the start —
+`title Json`, `excerpt Json?`, `body Json @db.Text` (each leaf is still HTML,
+sanitised the same way on the site) — rather than a column migration later.
+
+Validation on the dashboard's create/update routes for these fields changes
+from `z.string()` to `z.object({ ar: z.string(), en: z.string() })`
+(`.optional()` kept wherever the column already was). The public read routes
+need no change beyond returning the column as-is — Prisma hands back the
+`Json` value verbatim, the same as `Project.service` or `Service.sections`
+already do.
+
+**Seed both `ar` and `en` from the current value on migration**, so nothing
+changes visually the day it ships: `{ "ar": "<current string>", "en":
+"<current string>" }`. The client fills in real Arabic afterwards, at their
+own pace, through the dashboard — there is no cutover to coordinate.
+
+### What needs nothing at all
+
+`Settings`, `AboutOverview`, `AboutVisionMission`, `AboutLeadership`,
+`AboutPartners`, `ServicesMeta`, `ProjectsMeta`, `ClientsMeta`, `ContactPage`,
+`GalleryMeta`, `EquipmentMeta` are already `Json?` blobs (see §0). The
+dashboard will simply start sending `{ar, en}` as the leaf value of whatever
+text key already lives inside one of these — `banner.title`, `intro.paragraph`,
+and so on. No migration, no Zod change, nothing to review here: the blob
+holds whatever shape it is sent.
+
+**Nothing to delete afterwards.** Unlike the fallbacks elsewhere in this
+document, `pickLocale()` (site) and the "show a plain string in both boxes"
+behaviour (dashboard) are permanent — a record someone never translates
+should still render instead of breaking, in either language. They stay in
+both front ends on purpose.
+
+---
+
+## 13. Uploading more than one picture at a time
+
+**The problem.** `POST /api/dashboard/uploads` (§5) takes exactly one file —
+`upload.single("file")` in `src/Utils/Multer/local.multer.ts`. Every place in
+the dashboard that needs several pictures — the Gallery page, and a project's
+"Photos" section (`ImageArrayEditor`) — is built as one picker per picture, so
+adding ten photos is ten separate file dialogs, ten uploads, ten saves. The
+client does this regularly and it is the single most repetitive thing in the
+dashboard today.
+
+**What to add.** A second route, or the same one widened:
+
+```ts
+// POST /api/dashboard/uploads/batch
+router.post(
+  "/batch",
+  upload.array("files", 20), // reuse the same fileFilter/validation as upload.single
+  asyncHandler(async (req, res, next) => {
+    const files = req.files as CustomMulterFile[] | undefined;
+    if (!files?.length) {
+      return errorResponse({ req, next, message: "At least one file is required", status: 400 });
+    }
+    const urls = files.map((f) => `/${f.finalPath || f.path}`);
+    return successResponse({ res, status: 201, data: { urls }, message: "FILES_UPLOADED" });
+  })
+);
+```
+
+Keep `POST /api/dashboard/uploads` (singular) as it is — most forms still only
+ever need one picture, and this is additive, not a replacement. 20 files is a
+guess at a sane cap; change it to whatever the client's gallery habits need.
+
+Same validation as the existing route (`fileValidation.image`), same auth
+(dashboard token), same response shape as `{url}` today just pluralised. If
+one file in the batch fails validation, reject the whole request rather than
+silently uploading the rest — a partial batch is confusing to debug from the
+dashboard side.
+
+**What this unblocks, not what it requires of you:** once the route exists,
+the dashboard side is ours to wire — `ImagePickerField` gets a `multiple`
+mode, and `ImageArrayEditor` / the Gallery page's "Add" flow can let someone
+pick several files and append all the resulting URLs at once. Nothing else in
+either front end changes until that lands.
+
+---
+
 ## Two front-end notes, so they are not forgotten
 
 Neither is your job, but both will be missed if nobody writes them down.
@@ -508,4 +659,9 @@ Neither is your job, but both will be missed if nobody writes them down.
 4. §5 PDF uploads and §5b the contact attachment, then §6 the image migration — they are the same endpoint.
 5. §2, §3, §4 — copy and figures.
 6. §11 news — new work, and the only item with no code waiting on it.
-7. §7, §8 — tidying.
+7. §12 bilingual columns — no deadline pressure, but the client is already
+   typing both languages into the dashboard, so the sooner it lands the
+   sooner that work stops needing a second pass.
+8. §13 batch uploads — small, additive, and removes the most repetitive part
+   of the client's day-to-day dashboard use.
+9. §7, §8 — tidying.

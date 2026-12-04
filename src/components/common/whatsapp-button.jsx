@@ -20,7 +20,7 @@ export default function WhatsAppButton({ number, message }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with FADEN on WhatsApp"
-      className="group fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-6 sm:right-6 sm:h-[60px] sm:w-[60px]"
+      className="group fixed bottom-5 end-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-6 sm:end-6 sm:h-[60px] sm:w-[60px]"
     >
       {/* The pulse. aria-hidden and behind the button, so it never catches a
           click; motion-reduce drops it entirely. */}

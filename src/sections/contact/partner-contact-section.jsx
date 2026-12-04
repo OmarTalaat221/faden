@@ -5,6 +5,7 @@ import Container from "@/components/layout/container";
 import { DEMO_PARTNER_CONTACT } from "@/lib/contact/partner-contact";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -15,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
  * guessing which to use.
  */
 export default function PartnerContactSection({ logo }) {
+  const t = useTranslations("contact");
   const partner = DEMO_PARTNER_CONTACT;
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
@@ -53,7 +55,7 @@ export default function PartnerContactSection({ logo }) {
             {/* Who this is, and the way out to their own site. */}
             <motion.div {...rise(0)} className="lg:w-[300px] lg:shrink-0">
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]/70">
-                Our partner
+                {t("ourPartner")}
               </p>
               {logo && (
                 <div className="inline-flex h-[72px] items-center justify-center rounded-[4px] border border-black/[0.08] bg-white px-4 py-3 sm:h-[84px] sm:px-5">

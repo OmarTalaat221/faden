@@ -3,6 +3,8 @@
 import Container from "@/components/layout/container";
 import FooterMarks from "@/components/layout/footer-marks";
 import { telHref } from "@/lib/settings/data";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 
@@ -61,6 +63,7 @@ const SOCIAL_ICONS = {
  * worse than none.
  */
 export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) {
+  const t = useTranslations("footer");
   const { contact, copyrightText } = settings.footer;
 
   // A page switched off in the dashboard answers 404, so the link to it goes
@@ -86,17 +89,17 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
         {/* Quick Links */}
         <div>
           <h3 className="mb-5 text-base font-semibold text-[var(--foreground)] sm:text-[17px]">
-            Quick Links
+            {t("quickLinks")}
           </h3>
           <ul className="space-y-3 text-sm text-[var(--muted-foreground)] sm:text-[15px]">
             {quickLinks.map((item) => (
               <li key={item.label}>
-                <a
+                <Link
                   href={item.href}
                   className="transition-colors hover:text-[var(--brand-primary)]"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -105,7 +108,7 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
         {/* Contact Us */}
         <div>
           <h3 className="mb-5 text-base font-semibold text-[var(--foreground)] sm:text-[17px]">
-            Contact Us
+            {t("contactUs")}
           </h3>
           <ul className="space-y-4 text-sm text-[var(--muted-foreground)] sm:text-[15px]">
             <li className="flex items-center gap-3">
@@ -146,7 +149,7 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
         {/* Follow Us */}
         <div className="sm:col-span-2 lg:col-span-1">
           <h3 className="mb-5 text-base font-semibold text-[var(--foreground)] sm:text-[17px]">
-            Follow Us
+            {t("followUs")}
           </h3>
           <div className="flex items-center gap-4">
             {socialLinks.map((social) => {

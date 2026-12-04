@@ -1,8 +1,11 @@
 ﻿import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
-export default function AboutSection() {
+export default async function AboutSection() {
+  const t = await getTranslations("home.about");
+
   return (
     <section data-preview-anchor="about"
       id="about"
@@ -24,13 +27,13 @@ export default function AboutSection() {
         {/* النص */}
         <div>
           <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.02em] text-brand-primary sm:mb-3 sm:text-[14px] md:text-[15px] lg:text-[16px]">
-            About Us
+            {t("eyebrow")}
           </p>
           <h2
             id="about-heading"
             className="text-balance text-lg font-medium tracking-[-0.025em] text-muted-foreground xs:text-xl sm:text-[22px] md:text-[22px] lg:text-2xl xl:text-[26px]"
           >
-            In-Depth Information About the Company and Its Work
+            {t("heading")}
           </h2>
           <div
             className="
@@ -42,27 +45,16 @@ export default function AboutSection() {
               xl:text-[18px]
             "
           >
+            <p>{t("paragraph1")}</p>
+            <p>{t("paragraph2")}</p>
             <p>
-              Established in 1976 and headquartered in Riyadh, FADEN Contracting
-              Company has grown into one of the region&apos;s leading
-              construction enterprises.
-            </p>
-            <p>
-              With 48+ years of experience and a team of over 1,000
-              professionals, we&apos;ve delivered landmark projects across Saudi
-              Arabia with excellence and precision.
-            </p>
-            <p>
-              In 2024, FADEN partnered with{" "}
+              {t("paragraph3Before")}{" "}
               <strong className="font-semibold text-brand-primary">
                 Global Energy SAE
               </strong>{" "}
-              to drive innovation and sustainability in the construction sector.
+              {t("paragraph3After")}
             </p>
-            <p>
-              Building excellence since 1976 — Innovating today, shaping
-              tomorrow.
-            </p>
+            <p>{t("paragraph4")}</p>
           </div>
         </div>
 
@@ -79,7 +71,7 @@ export default function AboutSection() {
         >
           <Image
             src="/images/faden/about-us-section.webp"
-            alt="FADEN office workspace showing a laptop with the company brand, notebook, and design tools on a modern desk"
+            alt={t("imageAlt")}
             fill
             loading="lazy"
             decoding="async"

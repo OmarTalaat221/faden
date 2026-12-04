@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export default function ProjectsMobileChips({ filters, onChange, categories: PROJECTS_CATEGORIES = [] }) {
+  const t = useTranslations("projects");
   const isAll = filters.categories.length === 0;
 
   const handleAll = () => {
@@ -33,7 +35,7 @@ export default function ProjectsMobileChips({ filters, onChange, categories: PRO
               : "bg-white border border-border text-foreground hover:border-foreground/40",
           )}
         >
-          All
+          {t("filters.all")}
         </button>
 
         {/* Categories */}

@@ -3,7 +3,16 @@
 import { SORT_OPTIONS } from "@/lib/projects/data";
 import { cn } from "@/lib/utils";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+
+const SORT_KEYS = {
+  default: "default",
+  "name-asc": "nameAsc",
+  "name-desc": "nameDesc",
+  newest: "newest",
+  oldest: "oldest",
+};
 
 export default function ProjectsControls({
   sortValue,
@@ -12,6 +21,7 @@ export default function ProjectsControls({
   activeFiltersCount = 0,
   hideFilterButton = false,
 }) {
+  const t = useTranslations("projects");
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef(null);
 
@@ -33,7 +43,7 @@ export default function ProjectsControls({
       {/* Sort */}
       <div className="flex items-center gap-2" ref={sortRef}>
         <span className="hidden sm:inline text-[13px] sm:text-[14px] text-muted-foreground whitespace-nowrap">
-          Sort by :
+          {t("controls.sortBy")}
         </span>
         <div className="relative">
           <button
@@ -46,7 +56,9 @@ export default function ProjectsControls({
               "min-w-[140px] sm:min-w-[180px] justify-between",
             )}
           >
-            <span className="truncate">{currentSort.label}</span>
+            <span className="truncate">
+              {t(`sort.${SORT_KEYS[currentSort.value]}`)}
+            </span>
             <ChevronDown
               className={cn(
                 "h-4 w-4 shrink-0 transition-transform",
@@ -58,7 +70,7 @@ export default function ProjectsControls({
           {sortOpen && (
             <div
               className={cn(
-                "absolute right-0 top-full mt-2 z-20 w-full min-w-[180px]",
+                "absolute end-0 top-full mt-2 z-20 w-full min-w-[180px]",
                 "rounded-md border border-border bg-white shadow-lg overflow-hidden",
               )}
             >
@@ -78,7 +90,7 @@ export default function ProjectsControls({
                       : "text-foreground",
                   )}
                 >
-                  {opt.label}
+                  {t(`sort.${SORT_KEYS[opt.value]}`)}
                 </button>
               ))}
             </div>
@@ -99,9 +111,9 @@ export default function ProjectsControls({
           )}
         >
           <SlidersHorizontal className="h-4 w-4" />
-          <span>Filter</span>
+          <span>{t("controls.filter")}</span>
           {activeFiltersCount > 0 && (
-            <span className="ml-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white text-brand-primary text-[11px] font-bold px-1.5">
+            <span className="ms-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white text-brand-primary text-[11px] font-bold px-1.5">
               {activeFiltersCount}
             </span>
           )}

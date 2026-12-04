@@ -2,6 +2,7 @@
 
 import Container from "@/components/layout/container";
 import ProjectCard from "@/sections/projects/project-card";
+import { useTranslations } from "next-intl";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -9,17 +10,17 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export default function MoreProjectsSection({ projects = [] }) {
+  const t = useTranslations("projectDetail");
   if (!projects.length) return null;
 
   return (
     <section className="relative overflow-hidden bg-white py-7 sm:py-8 md:py-10 lg:py-10">
       <Container className="relative z-10">
         <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px]">
-          MORE PROJECTS
+          {t("moreProjects.label")}
         </p>
         <p className="mt-3 text-base font-normal text-[var(--muted-foreground)] sm:text-lg md:text-xl">
-          An overview of other notable developments within the company&apos;s
-          portfolio.
+          {t("moreProjects.caption")}
         </p>
         <div className="mt-8">
           <Swiper

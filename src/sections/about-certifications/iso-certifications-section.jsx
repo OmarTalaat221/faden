@@ -4,17 +4,22 @@ import ImageModal from "@/components/common/image-modal";
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { certificationsData } from "./data";
 
 export default function IsoCertificationsSection() {
-  const { isoCertifications } = certificationsData;
+  const t = useTranslations("about.certifications.isoCertifications");
   const [activeIndex, setActiveIndex] = useState(-1);
+
+  const items = t.raw("items").map((item, i) => ({
+    ...item,
+    ...certificationsData.isoCertifications.items[i],
+  }));
 
   const openModal = (i) => setActiveIndex(i);
   const closeModal = () => setActiveIndex(-1);
 
-  const activeCert =
-    activeIndex >= 0 ? isoCertifications.items[activeIndex] : null;
+  const activeCert = activeIndex >= 0 ? items[activeIndex] : null;
 
   return (
     <section className="relative w-full bg-white py-6 pb-10 sm:py-7 sm:pb-14 md:py-8 md:pb-16 lg:py-10 lg:pb-18">
@@ -22,16 +27,16 @@ export default function IsoCertificationsSection() {
         <div className="relative z-10">
           {/* Eyebrow - max 16px */}
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
-            {isoCertifications.eyebrow}
+            {t("eyebrow")}
           </p>
           {/* Subtitle - max 24px */}
           <p className="mt-3 text-base font-normal text-[var(--muted-foreground)] sm:text-lg md:text-xl lg:text-[22px] xl:text-2xl">
-            {isoCertifications.subtitle}
+            {t("subtitle")}
           </p>
 
           {/* Cards Grid - Desktop 3 | Tablet 2 | Mobile 1 */}
           <div className="mt-8 grid grid-cols-1 gap-y-16 gap-x-4 pt-[55px] sm:grid-cols-2 sm:gap-x-5 md:gap-x-6 md:pt-[80px] lg:grid-cols-3 lg:gap-x-8">
-            {isoCertifications.items.map((cert, i) => (
+            {items.map((cert, i) => (
               <div
                 key={i}
                 className="relative flex flex-col items-center rounded-md border border-[var(--border)] bg-white px-5 pb-6 pt-[70px] text-center transition-all duration-300 hover:border-[var(--brand-primary)] hover:shadow-lg sm:px-6 sm:pb-7 sm:pt-[80px] md:px-8 md:pb-8 md:pt-[100px]"
@@ -64,10 +69,10 @@ export default function IsoCertificationsSection() {
                 <button
                   type="button"
                   onClick={() => openModal(i)}
-                  aria-label={`View ${cert.title} certificate`}
+                  aria-label={t("viewAria", { title: cert.title })}
                   className="mt-4 inline-flex min-w-[110px] items-center justify-center rounded-md border border-[var(--brand-primary)] px-6 py-2 text-xs font-medium text-[var(--brand-primary)] transition-all duration-300 hover:bg-[var(--brand-primary)] hover:text-white sm:text-[13px] lg:text-sm"
                 >
-                  View
+                  {t("view")}
                 </button>
               </div>
             ))}

@@ -10,7 +10,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
@@ -60,6 +61,7 @@ function isModifiedClick(event) {
 }
 
 export default function GalleryViewerSection({ galleryList: GALLERY_LIST }) {
+  const t = useTranslations("galleryDetail");
   const shouldReduceMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -319,12 +321,12 @@ export default function GalleryViewerSection({ galleryList: GALLERY_LIST }) {
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close viewer and return to gallery"
+            aria-label={t("ariaClose")}
             className="group flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--brand-primary)]"
           >
             <X size={18} />
             <span className="text-xs font-medium uppercase tracking-wide">
-              Close
+              {t("close")}
             </span>
           </button>
         </div>
@@ -401,7 +403,7 @@ export default function GalleryViewerSection({ galleryList: GALLERY_LIST }) {
           <Link
             href={`?image=${previousItem.id}`}
             scroll={false}
-            aria-label="Previous image"
+            aria-label={t("ariaPrevious")}
             onClick={(event) => handleNavigationClick(event, previousIndex, -1)}
             className="group absolute left-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[var(--foreground)] shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-[transform,background-color,color,box-shadow] duration-300 hover:scale-110 hover:bg-white hover:text-[var(--brand-primary)] hover:shadow-lg active:scale-95 sm:left-4 sm:size-11 md:-left-5 md:size-12"
           >
@@ -413,7 +415,7 @@ export default function GalleryViewerSection({ galleryList: GALLERY_LIST }) {
           <Link
             href={`?image=${nextItem.id}`}
             scroll={false}
-            aria-label="Next image"
+            aria-label={t("ariaNext")}
             onClick={(event) => handleNavigationClick(event, nextIndex, 1)}
             className="group absolute right-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[var(--foreground)] shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-[transform,background-color,color,box-shadow] duration-300 hover:scale-110 hover:bg-white hover:text-[var(--brand-primary)] hover:shadow-lg active:scale-95 sm:right-4 sm:size-11 md:-right-5 md:size-12"
           >
@@ -451,7 +453,7 @@ export default function GalleryViewerSection({ galleryList: GALLERY_LIST }) {
                   data-gallery-thumbnail
                   href={`?image=${thumbnail.id}`}
                   scroll={false}
-                  aria-label={`Go to ${thumbnail.alt}`}
+                  aria-label={t("ariaGoTo", { alt: thumbnail.alt })}
                   aria-current={isActive ? "page" : undefined}
                   onClick={(event) => handleNavigationClick(event, index)}
                   className="group relative aspect-[4/3] w-14 shrink-0 rounded sm:w-20 md:w-24 lg:w-28"

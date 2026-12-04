@@ -3,6 +3,7 @@
 import { AUDIENCES } from "@/lib/projects/audience";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 
 /**
  * The split at the top of the portfolio: everything, the work companies and
@@ -20,8 +21,12 @@ export default function ProjectsAudienceToggle({
   onChange,
   counts = {},
 }) {
+  const t = useTranslations("projects");
   const reduceMotion = useReducedMotion();
-  const options = [{ key: null, label: "All Projects" }, ...AUDIENCES];
+  const options = [
+    { key: null, label: t("audience.all") },
+    ...AUDIENCES.map((a) => ({ ...a, label: t(`audience.${a.key}`) })),
+  ];
 
   return (
     // Bleeds to the screen edge on small widths so the rail can be swiped

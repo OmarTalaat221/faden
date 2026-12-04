@@ -1,6 +1,9 @@
+"use client";
+
 import Container from "@/components/layout/container";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatNewsDate, toArticleHtml } from "@/lib/news/data";
 
@@ -27,9 +30,15 @@ import { formatNewsDate, toArticleHtml } from "@/lib/news/data";
  * photograph above the headline and pushes the writing below the fold. The
  * header is told about this route in src/components/layout/header.jsx so it
  * starts white instead of expecting something dark behind it.
+ *
+ * A client component, not a server one: the dashboard's preview renders this
+ * straight from a Client Component (`NewsListPreviewClient`), and an async
+ * Server Component cannot be imported and rendered from inside client code.
  */
 export default function NewsArticleView({ item }) {
-  const date = formatNewsDate(item);
+  const t = useTranslations("news.article");
+  const locale = useLocale();
+  const date = formatNewsDate(item, locale);
   const html = toArticleHtml(item?.body);
 
   return (
@@ -48,7 +57,7 @@ export default function NewsArticleView({ item }) {
                 aria-hidden
                 className="h-px w-5 bg-current transition-all duration-300 ease-out group-hover:w-8"
               />
-              All news
+              {t("allNews")}
             </Link>
 
             {date && (

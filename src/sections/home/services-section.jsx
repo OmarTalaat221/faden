@@ -4,6 +4,7 @@ import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -11,6 +12,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export default function ServicesSection({ services = [] }) {
+  const t = useTranslations("home.services");
+
   return (
     <section data-preview-anchor="services"
       id="services"
@@ -22,15 +25,13 @@ export default function ServicesSection({ services = [] }) {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              Our Services
+              {t("eyebrow")}
             </p>
             <h2
               id="services-heading"
               className="mt-3 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-xl md:text-[22px] lg:text-2xl xl:text-[24px]"
             >
-              At FADEN, we offer comprehensive contracting and construction
-              services tailored to client needs, ensuring smooth project
-              delivery from start to handover.
+              {t("heading")}
             </h2>
           </div>
 
@@ -40,7 +41,7 @@ export default function ServicesSection({ services = [] }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              View Details
+              {t("viewDetails")}
             </ButtonLink>
           </div>
         </div>

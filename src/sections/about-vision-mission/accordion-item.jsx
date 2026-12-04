@@ -29,7 +29,7 @@ export default function AccordionItem({
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0 w-[3px] origin-top bg-[var(--brand-primary)] transition-transform duration-300",
+          "absolute inset-y-0 start-0 w-[3px] origin-top bg-[var(--brand-primary)] transition-transform duration-300",
           isOpen ? "scale-y-100" : "scale-y-0",
         )}
       />
@@ -99,7 +99,7 @@ export default function AccordionItem({
         <div className="overflow-hidden">
           {/* Indented to the title, not to the icon, so the copy lines up with
               the heading above it. */}
-          <div className="px-4 pb-4 pl-[60px] sm:px-5 sm:pb-5 sm:pl-[68px] md:px-6 md:pl-[76px]">
+          <div className="px-4 pb-4 ps-[60px] sm:px-5 sm:pb-5 sm:ps-[68px] md:px-6 md:ps-[76px]">
             {/* Content - max 16px */}
             <p className="text-xs font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-[13px] md:text-sm lg:text-[15px] xl:text-base">
               {content}

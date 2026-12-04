@@ -15,56 +15,35 @@ export default async function sitemap() {
     .filter(([key]) => visibility.pages[key] === false)
     .map(([, route]) => `${baseUrl}${route}`);
 
-  const entries = [
-    {
-      url: baseUrl,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/#about`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/#services`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/#projects`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/#clients`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/partners`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/news`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/#contact`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+  // English keeps its existing unprefixed URLs; Arabic is the same path
+  // under /ar (next-intl's "as-needed" prefixing — see src/i18n/routing.js).
+  const paths = [
+    { path: "", changeFrequency: "weekly", priority: 1 },
+    { path: "/#about", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/#services", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/#projects", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/#clients", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/partners", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/news", changeFrequency: "weekly", priority: 0.6 },
+    { path: "/#contact", changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  return entries.filter((e) => !hidden.includes(e.url));
+  const entries = paths.flatMap(({ path, changeFrequency, priority }) => [
+    {
+      url: `${baseUrl}${path}`,
+      lastModified,
+      changeFrequency,
+      priority,
+    },
+    {
+      url: `${baseUrl}/ar${path}`,
+      lastModified,
+      changeFrequency,
+      priority: priority * 0.9,
+    },
+  ]);
+
+  return entries.filter(
+    (e) => !hidden.some((hiddenUrl) => e.url === hiddenUrl || e.url === `${baseUrl}/ar${hiddenUrl.slice(baseUrl.length)}`),
+  );
 }

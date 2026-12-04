@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 function getPagesToShow(current, total) {
@@ -21,6 +22,7 @@ function getPagesToShow(current, total) {
 }
 
 export default function ProjectsPagination({ page, totalPages, onPageChange }) {
+  const t = useTranslations("projects");
   if (totalPages <= 1) return null;
 
   const pagesToShow = getPagesToShow(page, totalPages);
@@ -32,14 +34,14 @@ export default function ProjectsPagination({ page, totalPages, onPageChange }) {
 
   return (
     <nav
-      aria-label="Projects pagination"
+      aria-label={t("pagination.ariaLabel")}
       className="mt-10 flex items-center justify-center gap-1.5 sm:mt-12 sm:gap-2"
     >
       <button
         type="button"
         onClick={() => goTo(page - 1)}
         disabled={page === 1}
-        aria-label="Previous page"
+        aria-label={t("pagination.previous")}
         className={cn(
           "grid size-9 place-items-center rounded-md text-muted-foreground transition-colors sm:size-10",
           page === 1
@@ -64,7 +66,7 @@ export default function ProjectsPagination({ page, totalPages, onPageChange }) {
             key={p}
             type="button"
             onClick={() => goTo(p)}
-            aria-label={`Page ${p}`}
+            aria-label={t("pagination.page", { page: p })}
             aria-current={p === page ? "page" : undefined}
             className={cn(
               "grid size-9 place-items-center rounded-md text-sm font-semibold transition-colors sm:size-10",
@@ -82,7 +84,7 @@ export default function ProjectsPagination({ page, totalPages, onPageChange }) {
         type="button"
         onClick={() => goTo(page + 1)}
         disabled={page === totalPages}
-        aria-label="Next page"
+        aria-label={t("pagination.next")}
         className={cn(
           "grid size-9 place-items-center rounded-md text-muted-foreground transition-colors sm:size-10",
           page === totalPages

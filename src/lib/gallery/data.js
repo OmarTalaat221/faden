@@ -8,12 +8,16 @@
  * The rest recycle 1-12 until more images are added.
  */
 
+import { getLocale } from "next-intl/server";
 import { apiGet } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 
 export async function getGalleryList() {
-  return apiGet("/gallery");
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet("/gallery"), locale);
 }
 
 export async function getGalleryPageMeta() {
-  return apiGet("/gallery/meta");
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet("/gallery/meta"), locale);
 }

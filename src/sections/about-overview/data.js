@@ -1,4 +1,6 @@
+import { getLocale } from "next-intl/server";
 import { apiGet } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 // What the page shows until something is uploaded on the About page
 // (About -> Overview -> Intro -> Photo).
 const DEMO_OVERVIEW_IMAGE = "/images/faden/about-us-section.webp";
@@ -10,7 +12,8 @@ const DEMO_OVERVIEW_IMAGE = "/images/faden/about-us-section.webp";
 const DEMO_COMPANY_PROFILE = "/docs/faden-company-profile-2026.pdf";
 
 export async function getAboutOverview() {
-  const data = await apiGet("/about/overview");
+  const locale = await getLocale();
+  const data = pickLocaleDeep(await apiGet("/about/overview"), locale);
 
   return {
     ...data,

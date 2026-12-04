@@ -3,27 +3,33 @@
 import FadenLogo from "@/components/common/faden-logo";
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
+import LanguageSwitcher from "@/components/layout/language-switcher";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-const aboutSubItems = [
-  { label: "Company Overview", href: "/about/overview" },
-  { label: "Our Vision & Mission", href: "/about/vision-mission" },
-  { label: "Leadership Messages", href: "/about/leadership" },
-  { label: "Our Certifications", href: "/about/certifications" },
-];
+function useNavItems() {
+  const t = useTranslations("header");
 
-const navItems = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "", children: aboutSubItems },
-  { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "News", href: "/news" },
-  { label: "Clients", href: "/clients" },
-  { label: "Partners", href: "/partners" },
-];
+  const aboutSubItems = [
+    { label: t("aboutMenu.overview"), href: "/about/overview" },
+    { label: t("aboutMenu.vision"), href: "/about/vision-mission" },
+    { label: t("aboutMenu.leadership"), href: "/about/leadership" },
+    { label: t("aboutMenu.certifications"), href: "/about/certifications" },
+  ];
+
+  return [
+    { label: t("nav.home"), href: "/" },
+    { label: t("nav.about"), href: "", children: aboutSubItems },
+    { label: t("nav.services"), href: "/services" },
+    { label: t("nav.projects"), href: "/projects" },
+    { label: t("nav.news"), href: "/news" },
+    { label: t("nav.clients"), href: "/clients" },
+    { label: t("nav.partners"), href: "/partners" },
+  ];
+}
 
 // Pages that have NO Hero/PageBanner — Header should be WHITE from the start
 const PAGES_WITHOUT_HERO = ["/equipment", "/gallery"];
@@ -134,9 +140,9 @@ function DesktopNavItem({ item, pathname, isSticky }) {
           {triggerContent}
         </span>
       ) : (
-        <a href={item.href} className={triggerClasses}>
+        <Link href={item.href} className={triggerClasses}>
           {triggerContent}
-        </a>
+        </Link>
       )}
 
       {hasChildren && (
@@ -151,7 +157,7 @@ function DesktopNavItem({ item, pathname, isSticky }) {
           {item.children.map((sub) => {
             const isSubActive = pathname === sub.href;
             return (
-              <a
+              <Link
                 key={sub.label}
                 href={sub.href}
                 className={cn(
@@ -166,7 +172,7 @@ function DesktopNavItem({ item, pathname, isSticky }) {
                 )}
               >
                 {sub.label}
-              </a>
+              </Link>
             );
           })}
         </div>
@@ -178,9 +184,10 @@ function DesktopNavItem({ item, pathname, isSticky }) {
 // ============ Header Content ============
 function HeaderContent({ variant, open, setOpen, pathname, items }) {
   const isSticky = variant === "sticky";
+  const t = useTranslations("header");
 
   return (
-    <Container className="flex h-[72px] items-center justify-between px-4 xs:px-5 sm:h-[84px] sm:px-6 md:px-8 lg:h-[96px] lg:px-10">
+    <Container className="flex h-[72px] items-center justify-between gap-3 px-4 xs:px-5 sm:h-[84px] sm:px-6 md:px-8 lg:h-[96px] lg:px-10">
       <FadenLogo
         light={!isSticky}
         priority={!isSticky}
@@ -188,7 +195,7 @@ function HeaderContent({ variant, open, setOpen, pathname, items }) {
       />
 
       <nav
-        aria-label="Main navigation"
+        aria-label={t("mainNav")}
         className="hidden items-center gap-10 lg:flex"
       >
         {items.map((item) => (
@@ -201,21 +208,25 @@ function HeaderContent({ variant, open, setOpen, pathname, items }) {
         ))}
       </nav>
 
-      <ButtonLink
-        href="/contact"
-        variant={isSticky ? "outline" : "ghost"}
-        className={cn(
-          "hidden min-h-10 rounded-[4px] px-6 py-2 text-[13px] font-medium lg:inline-flex",
-          isSticky &&
-            "border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white",
-        )}
-      >
-        Contact us
-      </ButtonLink>
+      <div className="hidden items-center gap-4 lg:flex">
+        <LanguageSwitcher tone={isSticky ? "dark" : "light"} />
+
+        <ButtonLink
+          href="/contact"
+          variant={isSticky ? "outline" : "ghost"}
+          className={cn(
+            "min-h-10 rounded-[4px] px-6 py-2 text-[13px] font-medium",
+            isSticky &&
+              "border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white",
+          )}
+        >
+          {t("contactUs")}
+        </ButtonLink>
+      </div>
 
       <button
         type="button"
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? t("closeMenu") : t("openMenu")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
@@ -239,7 +250,7 @@ function MobileNavItem({ item, pathname, setOpen }) {
 
   if (!hasChildren) {
     return (
-      <a
+      <Link
         href={item.href}
         onClick={() => setOpen(false)}
         className={cn(
@@ -250,7 +261,7 @@ function MobileNavItem({ item, pathname, setOpen }) {
         )}
       >
         {item.label}
-      </a>
+      </Link>
     );
   }
 
@@ -286,11 +297,11 @@ function MobileNavItem({ item, pathname, setOpen }) {
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="mb-2 ml-3 flex flex-col border-l border-[var(--border)] pl-4">
+          <div className="mb-2 ms-3 flex flex-col border-s border-[var(--border)] ps-4">
             {item.children.map((sub) => {
               const isSubActive = pathname === sub.href;
               return (
-                <a
+                <Link
                   key={sub.label}
                   href={sub.href}
                   onClick={() => setOpen(false)}
@@ -302,7 +313,7 @@ function MobileNavItem({ item, pathname, setOpen }) {
                   )}
                 >
                   {sub.label}
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -316,6 +327,9 @@ export default function Header({
   socialLinks: socialLinksProp = [],
   hiddenRoutes = [],
 }) {
+  const t = useTranslations("header");
+  const navItems = useNavItems();
+
   // Only links whose icon we actually have a component for.
   const socialLinks = socialLinksProp.filter((s) => SOCIAL_ICONS[s.icon]);
 
@@ -399,16 +413,16 @@ export default function Header({
         {/* Mobile Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-[70] flex w-[85%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden",
-            open ? "translate-x-0" : "-translate-x-full",
+            "fixed inset-y-0 start-0 z-[70] flex w-[85%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden",
+            open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
           )}
-          aria-label="Mobile navigation"
+          aria-label={t("mobileNav")}
         >
           <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-5">
             <FadenLogo light={false} className="w-[130px]" />
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={t("closeMenu")}
               onClick={() => setOpen(false)}
               className="grid size-9 place-items-center rounded-md text-[var(--foreground)] transition hover:bg-[var(--muted)]"
             >
@@ -436,9 +450,11 @@ export default function Header({
                 onClick={() => setOpen(false)}
                 className="inline-flex border-[var(--brand-primary)] px-6 py-2 text-[14px] font-medium text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
               >
-                Contact us
+                {t("contactUs")}
               </ButtonLink>
             </div>
+
+            <LanguageSwitcher tone="dark" className="mt-6" />
 
             <div className="mt-6 flex items-center gap-2">
               {socialLinks.map((social) => {
@@ -506,16 +522,16 @@ export default function Header({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[70] flex w-[85%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden",
-          open ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 start-0 z-[70] flex w-[85%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden",
+          open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
         )}
-        aria-label="Mobile navigation"
+        aria-label={t("mobileNav")}
       >
         <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-5">
           <FadenLogo light={false} className="w-[130px]" />
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("closeMenu")}
             onClick={() => setOpen(false)}
             className="grid size-9 place-items-center rounded-md text-[var(--foreground)] transition hover:bg-[var(--muted)]"
           >
@@ -543,9 +559,11 @@ export default function Header({
               onClick={() => setOpen(false)}
               className="inline-flex border-[var(--brand-primary)] px-6 py-2 text-[14px] font-medium text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              Contact us
+              {t("contactUs")}
             </ButtonLink>
           </div>
+
+          <LanguageSwitcher tone="dark" className="mt-6" />
 
           <div className="mt-6 flex items-center gap-2">
             {socialLinks.map((social) => {

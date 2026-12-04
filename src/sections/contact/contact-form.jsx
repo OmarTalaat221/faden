@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Loader2, Paperclip, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import {
@@ -24,43 +25,44 @@ const INITIAL_VALUES = {
   message: "",
 };
 
-function validate(values) {
+function validate(values, t) {
   const errors = {};
 
   if (!values.fullName.trim()) {
-    errors.fullName = "Full name is required";
+    errors.fullName = t("errors.fullNameRequired");
   } else if (values.fullName.trim().length < 2) {
-    errors.fullName = "Name must be at least 2 characters";
+    errors.fullName = t("errors.fullNameMinLength");
   }
 
   if (!values.email.trim()) {
-    errors.email = "Email is required";
+    errors.email = t("errors.emailRequired");
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    errors.email = "Please enter a valid email";
+    errors.email = t("errors.emailInvalid");
   }
 
   if (!values.phone.trim()) {
-    errors.phone = "Phone number is required";
+    errors.phone = t("errors.phoneRequired");
   } else if (!/^[+\d\s()-]{8,20}$/.test(values.phone)) {
-    errors.phone = "Please enter a valid phone number";
+    errors.phone = t("errors.phoneInvalid");
   }
 
   if (!values.subject.trim()) {
-    errors.subject = "Subject is required";
+    errors.subject = t("errors.subjectRequired");
   } else if (values.subject.trim().length < 3) {
-    errors.subject = "Subject must be at least 3 characters";
+    errors.subject = t("errors.subjectMinLength");
   }
 
   if (!values.message.trim()) {
-    errors.message = "Message is required";
+    errors.message = t("errors.messageRequired");
   } else if (values.message.trim().length < 10) {
-    errors.message = "Message must be at least 10 characters";
+    errors.message = t("errors.messageMinLength");
   }
 
   return errors;
 }
 
 export default function ContactForm({ form }) {
+  const t = useTranslations("contact");
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
@@ -103,7 +105,7 @@ export default function ContactForm({ form }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const validationErrors = validate(values);
+    const validationErrors = validate(values, t);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -315,7 +317,7 @@ export default function ContactForm({ form }) {
                   type="button"
                   onClick={clearFile}
                   disabled={status === "loading"}
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={t("ariaRemoveFile", { name: file.name })}
                   className="shrink-0 rounded p-1 text-[var(--muted-foreground)] transition-colors hover:text-[var(--brand-primary)]"
                 >
                   <X className="h-4 w-4" />
@@ -328,10 +330,10 @@ export default function ContactForm({ form }) {
               >
                 <Paperclip className="h-4 w-4" />
                 <span>
-                  Attach a photo or a drawing
+                  {t("attachLabel")}
                   <span className="text-[var(--muted-foreground)]">
                     {" "}
-                    (optional, up to 10 MB)
+                    {t("attachHint")}
                   </span>
                 </span>
               </label>
@@ -371,7 +373,7 @@ export default function ContactForm({ form }) {
           {status === "loading" ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Sending...
+              {t("sending")}
             </>
           ) : (
             form.submitLabel

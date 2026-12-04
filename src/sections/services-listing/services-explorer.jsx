@@ -4,7 +4,7 @@ import Container from "@/components/layout/container";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 /**
  * The catalogue. One list: everything FADEN does, for whoever is asking.

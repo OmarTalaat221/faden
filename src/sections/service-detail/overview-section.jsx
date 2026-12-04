@@ -1,8 +1,16 @@
-﻿import RevealImage from "@/components/common/reveal-image";
+﻿"use client";
+
+import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
+// A client component, not a server one: the dashboard's preview renders this
+// straight from a Client Component (`ServicePreviewClient` → `SectionRenderer`),
+// and an async Server Component cannot be imported and rendered from inside
+// client code.
 export default function OverviewSection({ section }) {
+  const t = useTranslations("services");
   const { title, subtitle, content, img } = section;
   const paragraphs = content?.paragraphs || [];
 
@@ -38,7 +46,7 @@ export default function OverviewSection({ section }) {
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
                   <Image
                     src={img}
-                    alt={title || "Service overview"}
+                    alt={title || t("overviewAlt")}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover"

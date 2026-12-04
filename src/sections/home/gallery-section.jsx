@@ -2,10 +2,12 @@
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
-export default function GallerySection({ gallery = [] }) {
+export default async function GallerySection({ gallery = [] }) {
   // The mosaic has four fixed slots; slot n renders the nth pick.
   const slot = (i) => gallery[i] ?? {};
+  const t = await getTranslations("home.gallery");
 
   return (
     <section data-preview-anchor="gallery"
@@ -18,14 +20,13 @@ export default function GallerySection({ gallery = [] }) {
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              Our Gallery
+              {t("eyebrow")}
             </p>
             <h2
               id="gallery-heading"
               className="mt-3 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-xl md:text-[22px] lg:text-2xl xl:text-[24px]"
             >
-              Explore a visual journey through our completed projects and design
-              concepts.
+              {t("heading")}
             </h2>
           </div>
           <div className="shrink-0">
@@ -34,7 +35,7 @@ export default function GallerySection({ gallery = [] }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              View Details
+              {t("viewDetails")}
             </ButtonLink>
           </div>
         </div>

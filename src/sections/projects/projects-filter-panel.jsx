@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import {
-  PROJECTS_PARTNERSHIP_LABELS,
-  PROJECTS_PARTNERSHIP_TYPES,
-} from "@/lib/projects/data";
+import { PROJECTS_PARTNERSHIP_TYPES } from "@/lib/projects/data";
+
+const PARTNERSHIP_KEYS = {
+  "Faden Only": "fadenOnly",
+  "With Global Energy": "withGlobalEnergy",
+};
 
 const EMPTY_FILTERS = {
   categories: [],
@@ -21,6 +24,7 @@ export default function ProjectsFilterPanel({
   onApply,
   categories: PROJECTS_CATEGORIES = [],
 }) {
+  const t = useTranslations("projects");
   // Local state (draft) - only commits on Apply
   const [draft, setDraft] = useState(appliedFilters || EMPTY_FILTERS);
   const [categoriesOpen, setCategoriesOpen] = useState(true);
@@ -117,20 +121,20 @@ export default function ProjectsFilterPanel({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Filter projects"
+        aria-label={t("filters.dialogAriaLabel")}
         className={cn(
-          "fixed top-0 right-0 z-[61] h-full w-full max-w-[380px] sm:max-w-[420px]",
+          "fixed top-0 end-0 z-[61] h-full w-full max-w-[380px] sm:max-w-[420px]",
           "bg-white shadow-2xl flex flex-col",
           "transition-transform duration-300 ease-out",
-          isOpen ? "translate-x-0" : "translate-x-full",
+          isOpen ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
         )}
       >
         {/* Close button (mobile-friendly) */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-muted transition-colors z-10"
-          aria-label="Close filters"
+          className="absolute top-4 end-4 p-2 rounded-full hover:bg-muted transition-colors z-10"
+          aria-label={t("filters.closeAriaLabel")}
         >
           <X className="h-5 w-5 text-foreground" />
         </button>
@@ -145,7 +149,7 @@ export default function ProjectsFilterPanel({
               className="w-full flex items-center justify-between text-left"
             >
               <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">
-                Categories
+                {t("filters.categories")}
               </span>
               <ChevronDown
                 className={cn(
@@ -186,7 +190,7 @@ export default function ProjectsFilterPanel({
                     className="sr-only"
                   />
                   <span className="text-[13px] sm:text-[14px] text-foreground">
-                    All
+                    {t("filters.all")}
                   </span>
                 </label>
 
@@ -242,7 +246,7 @@ export default function ProjectsFilterPanel({
               className="w-full flex items-center justify-between text-left"
             >
               <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">
-                Partnership Type
+                {t("filters.partnershipType")}
               </span>
               <ChevronDown
                 className={cn(
@@ -288,7 +292,7 @@ export default function ProjectsFilterPanel({
                         className="sr-only"
                       />
                       <span className="text-[13px] sm:text-[14px] text-foreground">
-                        {PROJECTS_PARTNERSHIP_LABELS[type] ?? type}
+                        {t(`partnership.${PARTNERSHIP_KEYS[type] ?? type}`)}
                       </span>
                     </label>
                   );
@@ -327,7 +331,7 @@ export default function ProjectsFilterPanel({
                 className="sr-only"
               />
               <span className="text-[13px] sm:text-[14px] text-foreground font-medium">
-                Projects without images
+                {t("filters.withoutImages")}
               </span>
             </label>
           </div>
@@ -342,7 +346,7 @@ export default function ProjectsFilterPanel({
                 "px-5 py-2.5 text-[14px] text-white font-medium transition-colors",
               )}
             >
-              Apply
+              {t("filters.apply")}
             </button>
             <button
               type="button"
@@ -352,7 +356,7 @@ export default function ProjectsFilterPanel({
                 "px-5 py-2.5 text-[14px] text-foreground font-medium transition-colors",
               )}
             >
-              Reset
+              {t("filters.reset")}
             </button>
           </div>
         </div>

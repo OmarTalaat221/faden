@@ -1,4 +1,6 @@
+import { getLocale } from "next-intl/server";
 import { apiGet } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 
 // Fixed option lists the filters and sort control render. These are enums
 // the API validates against, not editable content, so they stay here rather
@@ -22,26 +24,34 @@ export const SORT_OPTIONS = [
 ];
 
 export async function getProjects() {
-  return apiGet("/projects");
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet("/projects"), locale);
 }
 
 export async function getProjectsPageMeta() {
+  const locale = await getLocale();
   // The API nests the banner copy one level down.
   const meta = await apiGet("/projects/meta");
-  return meta.banner ?? meta;
+  return pickLocaleDeep(meta.banner ?? meta, locale);
 }
 
 /** One row per service, with a live count of the projects using it. */
 export async function getProjectCategories() {
-  return apiGet("/projects/categories");
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet("/projects/categories"), locale);
 }
 
 /** The project with its detail page and `relatedProjects` resolved. */
 export async function getProjectBySlug(slug) {
-  return apiGet(`/projects/by-slug/${slug}`);
+  const locale = await getLocale();
+  return pickLocaleDeep(await apiGet(`/projects/by-slug/${slug}`), locale);
 }
 
 export async function getAllProjectSlugs() {
-  const projects = await getProjects();
+  // Called from generateStaticParams, which runs at build time with no
+  // request in scope — getProjects() resolves a locale via next-intl's
+  // getLocale(), which needs one, so the slugs are read directly instead.
+  // `slug` is never a bilingual field, so nothing is lost by skipping it.
+  const projects = await apiGet("/projects");
   return projects.map((p) => p.slug);
 }

@@ -1,7 +1,10 @@
 ﻿import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  const t = await getTranslations("home.hero");
+
   return (
     <section data-preview-anchor="hero"
       id="home"
@@ -9,7 +12,7 @@ export default function HeroSection() {
     >
       <Image
         src="/images/faden/home-banner.webp"
-        alt="FADEN completed construction project"
+        alt={t("imageAlt")}
         fill
         priority
         fetchPriority="high"
@@ -25,16 +28,16 @@ export default function HeroSection() {
       <div className="relative z-10 flex h-full items-center justify-center px-5 pb-40 text-center sm:px-7 sm:pb-44 lg:px-10">
         <div className="max-w-[920px]">
           <h1 className="text-balance text-[22px] sm:text-[54px]  md:text-[72px] font-medium leading-[1.08] tracking-[-0.045em]">
-            Faden Contracting Company
+            {t("title")}
           </h1>
           <p className="mx-auto mt-6 max-w-[760px] text-pretty text-base leading-7 text-white/75 sm:text-lg lg:text-xl">
-            Delivering end-to-end solutions from planning to project completion
+            {t("subtitle")}
           </p>
           <ButtonLink
             href="#projects"
             className="mt-10 min-w-44 px-8 py-4 sm:mt-12"
           >
-            View Projects
+            {t("cta")}
           </ButtonLink>
         </div>
       </div>

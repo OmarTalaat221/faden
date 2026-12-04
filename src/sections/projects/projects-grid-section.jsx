@@ -11,6 +11,7 @@ import ProjectsAudienceToggle from "./projects-audience-toggle";
 import { AUDIENCES, projectsFor } from "@/lib/projects/audience";
 import { copyForAudience } from "@/lib/projects/audience-copy";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 
 const EMPTY_FILTERS = {
   categories: [],
@@ -21,6 +22,7 @@ const EMPTY_FILTERS = {
 const ITEMS_PER_PAGE = 18;
 
 export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], categories = [] }) {
+  const t = useTranslations("projects");
   const [sortValue, setSortValue] = useState("default");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -28,7 +30,7 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
   // null means everyone: the portfolio opens on the whole record.
   const [audience, setAudience] = useState(null);
   const reduceMotion = useReducedMotion();
-  const audienceCopy = copyForAudience(audience);
+  const audienceCopy = copyForAudience(t, audience);
 
   // Reset to page 1 when filters/sort change
   useEffect(() => {
@@ -168,11 +170,15 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
               />
               {narrowed && (
                 <p className="text-[12px] text-muted-foreground">
-                  Showing{" "}
-                  <span className="font-semibold text-foreground">
-                    {shownCount}
-                  </span>{" "}
-                  of {audienceTotal}
+                  {t.rich("results.showing", {
+                    bold: (chunks) => (
+                      <span className="font-semibold text-foreground">
+                        {chunks}
+                      </span>
+                    ),
+                    shown: shownCount,
+                    total: audienceTotal,
+                  })}
                 </p>
               )}
             </div>
@@ -184,21 +190,24 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
           <ProjectsMobileChips filters={filters} onChange={setFilters} categories={categories} />
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] text-muted-foreground">
-              {narrowed ? (
-                <>
-                  <span className="font-semibold text-foreground">
-                    {shownCount}
-                  </span>{" "}
-                  of {audienceTotal} results
-                </>
-              ) : (
-                <>
-                  <span className="font-semibold text-foreground">
-                    {audienceTotal}
-                  </span>{" "}
-                  results
-                </>
-              )}
+              {narrowed
+                ? t.rich("results.ofResults", {
+                    bold: (chunks) => (
+                      <span className="font-semibold text-foreground">
+                        {chunks}
+                      </span>
+                    ),
+                    shown: shownCount,
+                    total: audienceTotal,
+                  })
+                : t.rich("results.total", {
+                    bold: (chunks) => (
+                      <span className="font-semibold text-foreground">
+                        {chunks}
+                      </span>
+                    ),
+                    total: audienceTotal,
+                  })}
             </p>
             <ProjectsControls
               sortValue={sortValue}
@@ -220,14 +229,14 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
         ) : (
           <div className="mt-16 text-center py-10">
             <p className="text-[16px] text-muted-foreground">
-              No projects match your current filters.
+              {t("empty.message")}
             </p>
             <button
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
               className="mt-4 text-[14px] text-brand-primary hover:underline font-medium"
             >
-              Clear all filters
+              {t("empty.clear")}
             </button>
           </div>
         )}

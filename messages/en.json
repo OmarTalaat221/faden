@@ -1,0 +1,325 @@
+{
+  "header": {
+    "nav": {
+      "home": "Home",
+      "about": "About",
+      "services": "Services",
+      "projects": "Projects",
+      "news": "News",
+      "clients": "Clients",
+      "partners": "Partners"
+    },
+    "aboutMenu": {
+      "overview": "Company Overview",
+      "vision": "Our Vision & Mission",
+      "leadership": "Leadership Messages",
+      "certifications": "Our Certifications"
+    },
+    "contactUs": "Contact us",
+    "mainNav": "Main navigation",
+    "mobileNav": "Mobile navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "contactUs": "Contact Us",
+    "followUs": "Follow Us"
+  },
+  "metadata": {
+    "title": "FADEN Contracting Company | Construction Excellence Since 1976",
+    "titleShort": "FADEN Contracting",
+    "description": "FADEN Contracting Company — a leading Saudi construction firm established in 1976 in Riyadh. Delivering end-to-end engineering, construction, and MEP solutions with 50 years of proven excellence across Saudi Arabia.",
+    "ogDescription": "Leading Saudi construction firm delivering end-to-end engineering, construction, and MEP solutions across Saudi Arabia."
+  },
+  "about": {
+    "overview": {
+      "downloadProfile": "Download the company profile"
+    },
+    "certifications": {
+      "banner": {
+        "title": "Certifications",
+        "subtitle": "Recognized Standards Reflecting Our Commitment to Quality, Safety, and Sustainability."
+      },
+      "intro": {
+        "eyebrow": "CERTIFICATIONS",
+        "subtitle": "Recognized standards that reflect our commitment to quality and excellence.",
+        "body": "At FADEN, our operations are governed by internationally recognized standards that reinforce our commitment to safety, environmental responsibility, and quality management. We foster a strong \"Safety First\" culture, ensuring that all activities comply with the highest occupational health and safety requirements to safeguard our employees, clients, and partners. Our dedication to environmental sustainability is reflected through strict adherence to environmental regulations and best practices, while our accredited quality management systems ensure every project is delivered with precision, consistency, and reliability. These commitments are validated through internationally recognized ISO certifications, demonstrating our continuous pursuit of excellence and compliance with global standards."
+      },
+      "isoCertifications": {
+        "eyebrow": "INTERNATIONAL ISO CERTIFICATIONS",
+        "subtitle": "ISO-certified systems proving our dedication to global standards.",
+        "view": "View",
+        "viewAria": "View {title} certificate",
+        "items": [
+          {
+            "title": "ISO 9001:2015",
+            "description": "Quality Management System – Ensures consistent delivery of high-quality services that meet and exceed client expectations."
+          },
+          {
+            "title": "ISO 14001:2015",
+            "description": "Environmental Management System – Reflects FADEN's commitment to sustainability and eco-friendly construction practices."
+          },
+          {
+            "title": "ISO 45001:2018",
+            "description": "Occupational Health & Safety Management System – Ensures a safe, healthy, and efficient workplace for all employees."
+          }
+        ]
+      },
+      "otherCertifications": {
+        "eyebrow": "OTHER CERTIFICATIONS",
+        "subtitle": "Certified and approved by leading local and governmental authorities.",
+        "view": "View",
+        "viewAria": "View {title} certificate",
+        "items": [
+          {
+            "title": "Commercial Registration"
+          },
+          {
+            "title": "Chamber of Commerce"
+          },
+          {
+            "title": "VAT Certificate"
+          },
+          {
+            "title": "Address Proof"
+          },
+          {
+            "title": "Zakat Compliance Certificate"
+          },
+          {
+            "title": "Saudization Certificate"
+          },
+          {
+            "title": "GOSI Certificate"
+          },
+          {
+            "title": "Municipality License"
+          }
+        ]
+      }
+    }
+  },
+  "services": {
+    "overviewAlt": "Service overview",
+    "keyProjects": {
+      "eyebrow": "Key Projects",
+      "subtitle": "Explore some of the key projects we've proudly delivered."
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Faden Contracting Company",
+      "subtitle": "Delivering end-to-end solutions from planning to project completion",
+      "cta": "View Projects",
+      "imageAlt": "FADEN completed construction project"
+    },
+    "stats": {
+      "years": "Years Excellence",
+      "projectsDelivered": "Projects Delivered",
+      "satisfaction": "Client Satisfaction",
+      "team": "Expert Team"
+    },
+    "about": {
+      "eyebrow": "About Us",
+      "heading": "In-Depth Information About the Company and Its Work",
+      "paragraph1": "Established in 1976 and headquartered in Riyadh, FADEN Contracting Company has grown into one of the region's leading construction enterprises.",
+      "paragraph2": "With 48+ years of experience and a team of over 1,000 professionals, we've delivered landmark projects across Saudi Arabia with excellence and precision.",
+      "paragraph3Before": "In 2024, FADEN partnered with",
+      "paragraph3After": "to drive innovation and sustainability in the construction sector.",
+      "paragraph4": "Building excellence since 1976 — Innovating today, shaping tomorrow.",
+      "imageAlt": "FADEN office workspace showing a laptop with the company brand, notebook, and design tools on a modern desk"
+    },
+    "services": {
+      "eyebrow": "Our Services",
+      "heading": "At FADEN, we offer comprehensive contracting and construction services tailored to client needs, ensuring smooth project delivery from start to handover.",
+      "viewDetails": "View Details"
+    },
+    "projects": {
+      "eyebrow": "Our Projects",
+      "heading": "Discover our projects that reflect our expertise, versatility, and commitment to excellence at every stage.",
+      "viewDetails": "View Details"
+    },
+    "news": {
+      "eyebrow": "Latest News",
+      "heading": "Awards, milestones and what the sites are doing this month.",
+      "viewAll": "All News"
+    },
+    "cta": {
+      "heading": "Ready to Start Your Project?",
+      "paragraph": "Contact us today for a personalized consultation, and let's bring your construction vision to life.",
+      "contactUs": "Contact Us",
+      "viewProjects": "View Projects"
+    },
+    "partners": {
+      "eyebrowFallback": "Partners",
+      "viewDetails": "View Details",
+      "logoAlt": "FADEN Contracting Company"
+    },
+    "clients": {
+      "eyebrow": "Our Clients",
+      "heading": "Our clients' trust is a testament to our consistent delivery of exceptional construction solutions.",
+      "viewDetails": "View Details"
+    },
+    "equipment": {
+      "eyebrow": "Our Equipment",
+      "heading": "FADEN uses advanced technology and equipment to deliver efficient, safe projects.",
+      "viewDetails": "View Details"
+    },
+    "gallery": {
+      "eyebrow": "Our Gallery",
+      "heading": "Explore a visual journey through our completed projects and design concepts.",
+      "viewDetails": "View Details"
+    }
+  },
+  "news": {
+    "moreNews": {
+      "heading": "More news",
+      "allNews": "All news"
+    },
+    "article": {
+      "allNews": "All news"
+    },
+    "list": {
+      "empty": "There is nothing here yet. Come back soon.",
+      "readStory": "Read the story"
+    },
+    "page": {
+      "bannerTitleFallback": "News",
+      "contactUs": "Contact Us"
+    }
+  },
+  "gallery": {
+    "ariaPagination": "Gallery pagination",
+    "ariaPrevPage": "Previous page",
+    "ariaNextPage": "Next page",
+    "ariaPage": "Page {page}",
+    "ariaViewImage": "View {alt}"
+  },
+  "galleryDetail": {
+    "close": "Close",
+    "ariaClose": "Close viewer and return to gallery",
+    "ariaPrevious": "Previous image",
+    "ariaNext": "Next image",
+    "ariaGoTo": "Go to {alt}"
+  },
+  "contact": {
+    "ourPartner": "Our partner",
+    "mapTitle": "FADEN office location on Google Maps",
+    "sending": "Sending...",
+    "ariaRemoveFile": "Remove {name}",
+    "attachLabel": "Attach a photo or a drawing",
+    "attachHint": "(optional, up to 10 MB)",
+    "errors": {
+      "fullNameRequired": "Full name is required",
+      "fullNameMinLength": "Name must be at least 2 characters",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email",
+      "phoneRequired": "Phone number is required",
+      "phoneInvalid": "Please enter a valid phone number",
+      "subjectRequired": "Subject is required",
+      "subjectMinLength": "Subject must be at least 3 characters",
+      "messageRequired": "Message is required",
+      "messageMinLength": "Message must be at least 10 characters"
+    }
+  },
+  "partners": {
+    "certifications": {
+      "view": "View",
+      "ariaViewCert": "View {title} certificate"
+    }
+  },
+  "projects": {
+    "filters": {
+      "categories": "Categories",
+      "all": "All",
+      "partnershipType": "Partnership Type",
+      "withoutImages": "Projects without images",
+      "apply": "Apply",
+      "reset": "Reset",
+      "closeAriaLabel": "Close filters",
+      "dialogAriaLabel": "Filter projects"
+    },
+    "controls": {
+      "sortBy": "Sort by :",
+      "filter": "Filter"
+    },
+    "sort": {
+      "default": "Default Sorting",
+      "nameAsc": "Name (A - Z)",
+      "nameDesc": "Name (Z - A)",
+      "newest": "Newest First",
+      "oldest": "Oldest First"
+    },
+    "partnership": {
+      "fadenOnly": "Faden Only",
+      "withGlobalEnergy": "With Global Energy SAE"
+    },
+    "audience": {
+      "all": "All Projects",
+      "corporate": "Companies",
+      "individual": "Private Clients"
+    },
+    "audienceCopy": {
+      "all": {
+        "title": "The full record",
+        "body": "Towers, schools, hospitals, treatment plants, road networks and private residences, built across the Kingdom."
+      },
+      "corporate": {
+        "title": "For companies and government",
+        "body": "Developers, ministries and operators. Master plans, infrastructure and facilities, run by one contractor under one contract."
+      },
+      "individual": {
+        "title": "For private clients",
+        "body": "Palaces, villas and private estates, handled end to end by the same senior team, with the discretion a private build asks for."
+      }
+    },
+    "empty": {
+      "message": "No projects match your current filters.",
+      "clear": "Clear all filters"
+    },
+    "results": {
+      "showing": "Showing <bold>{shown}</bold> of {total}",
+      "ofResults": "<bold>{shown}</bold> of {total} results",
+      "total": "<bold>{total}</bold> results"
+    },
+    "pagination": {
+      "ariaLabel": "Projects pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}"
+    },
+    "cta": {
+      "title": "Ready to start your project?",
+      "subtitle": "Contact us today for a personalized consultation, and let's bring your construction vision to life.",
+      "contactUs": "Contact Us"
+    }
+  },
+  "projectDetail": {
+    "moreProjects": {
+      "label": "MORE PROJECTS",
+      "caption": "An overview of other notable developments within the company's portfolio."
+    },
+    "info": {
+      "projectDetails": "Project Details",
+      "architecturalComposition": "Architectural Composition"
+    },
+    "designIntent": {
+      "imageAlt": "Design intent"
+    },
+    "photos": {
+      "label": "PROJECT PHOTOS",
+      "captionDefault": "A Closer Look: Exploring the Design and Construction Milestones.",
+      "projectFallback": "Project",
+      "projectFallbackLower": "project",
+      "dialogAriaLabel": "{title} photos",
+      "photoAlt": "{title} photo {num}",
+      "openPhotoAriaLabel": "Open {title} photo {num}",
+      "close": "Close",
+      "closeViewer": "Close viewer",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo"
+    }
+  }
+}

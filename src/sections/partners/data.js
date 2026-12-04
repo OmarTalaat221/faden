@@ -91,7 +91,9 @@ export const partnersData = {
   },
 };
 
+import { getLocale } from "next-intl/server";
 import { apiGet } from "@/lib/api";
+import { pickLocaleDeep } from "@/lib/i18n";
 
 // What the site shows until something is uploaded on the Partners page.
 //
@@ -109,7 +111,8 @@ const DEMO_PARTNER_LOGO = "/images/faden/partner-global-energy.webp";
  * homepage, so the photo is resolved once here rather than in each section.
  */
 export async function getPartners() {
-  const data = await apiGet("/about/partners");
+  const locale = await getLocale();
+  const data = pickLocaleDeep(await apiGet("/about/partners"), locale);
 
   return {
     ...data,

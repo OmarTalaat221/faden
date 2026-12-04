@@ -4,24 +4,29 @@ import ImageModal from "@/components/common/image-modal";
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { certificationsData } from "./data";
 
 export default function OtherCertificationsSection() {
-  const { otherCertifications } = certificationsData;
+  const t = useTranslations("about.certifications.otherCertifications");
+
+  const items = t.raw("items").map((item, i) => ({
+    ...item,
+    ...certificationsData.otherCertifications.items[i],
+  }));
 
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const activeCert =
-    activeIndex >= 0 ? otherCertifications.items[activeIndex] : null;
+  const activeCert = activeIndex >= 0 ? items[activeIndex] : null;
 
-  const landscapeItems = otherCertifications.items
+  const landscapeItems = items
     .map((item, index) => ({
       ...item,
       originalIndex: index,
     }))
     .filter((item) => item.orientation === "landscape");
 
-  const portraitItems = otherCertifications.items
+  const portraitItems = items
     .map((item, index) => ({
       ...item,
       originalIndex: index,
@@ -48,10 +53,10 @@ export default function OtherCertificationsSection() {
           <button
             type="button"
             onClick={() => openModal(cert.originalIndex)}
-            aria-label={`View ${cert.title} certificate`}
+            aria-label={t("viewAria", { title: cert.title })}
             className="absolute bottom-[15px] left-1/2 z-20 flex h-[34px] w-[104px] -translate-x-1/2 items-center justify-center rounded-[4px] border border-[var(--brand-primary)] bg-white text-[12px] font-semibold text-[var(--brand-primary)] transition-colors duration-300 hover:bg-[var(--brand-primary)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
           >
-            View
+            {t("view")}
           </button>
         </div>
 
@@ -78,11 +83,11 @@ export default function OtherCertificationsSection() {
       <Container>
         <div className="relative z-10">
           <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-[var(--brand-primary)] sm:text-xs">
-            {otherCertifications.eyebrow}
+            {t("eyebrow")}
           </p>
 
           <p className="mt-2 text-base font-normal leading-7 text-[var(--muted-foreground)] sm:text-[17px] md:text-lg">
-            {otherCertifications.subtitle}
+            {t("subtitle")}
           </p>
 
           {landscapeItems.length > 0 && (

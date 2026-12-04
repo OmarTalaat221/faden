@@ -3,7 +3,8 @@
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -27,6 +28,9 @@ import "swiper/css/pagination";
  * stays right without somebody remembering to come back and change it.
  */
 export default function NewsSection({ news = [] }) {
+  const t = useTranslations("home.news");
+  const locale = useLocale();
+
   if (!news.length) return null;
 
   return (
@@ -40,13 +44,13 @@ export default function NewsSection({ news = [] }) {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              Latest News
+              {t("eyebrow")}
             </p>
             <h2
               id="home-news-heading"
               className="mt-3 max-w-[60ch] text-lg font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-xl md:text-[22px] lg:text-2xl xl:text-[24px]"
             >
-              Awards, milestones and what the sites are doing this month.
+              {t("heading")}
             </h2>
           </div>
 
@@ -56,7 +60,7 @@ export default function NewsSection({ news = [] }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              All News
+              {t("viewAll")}
             </ButtonLink>
           </div>
         </div>
@@ -81,7 +85,7 @@ export default function NewsSection({ news = [] }) {
             className={news.length > 3 ? "!pb-10" : "!pb-10 lg:!pb-0"}
           >
             {news.map((item) => {
-              const date = formatNewsDate(item);
+              const date = formatNewsDate(item, locale);
 
               return (
                 <SwiperSlide key={item.id ?? item.slug} className="!h-auto">

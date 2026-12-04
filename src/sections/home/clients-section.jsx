@@ -3,12 +3,15 @@
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import "swiper/css";
 
 export default function ClientsSection({ clients = [] }) {
+  const t = useTranslations("home.clients");
+
   return (
     <section data-preview-anchor="clients"
       id="clients"
@@ -20,14 +23,13 @@ export default function ClientsSection({ clients = [] }) {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              Our Clients
+              {t("eyebrow")}
             </p>
             <h2
               id="clients-heading"
               className="mt-3 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-xl md:text-[22px] lg:text-2xl xl:text-[24px]"
             >
-              Our clients’ trust is a testament to our consistent delivery of
-              exceptional construction solutions.{" "}
+              {t("heading")}
             </h2>
           </div>
 
@@ -37,7 +39,7 @@ export default function ClientsSection({ clients = [] }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              View Details
+              {t("viewDetails")}
             </ButtonLink>
           </div>
         </div>

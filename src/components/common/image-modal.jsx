@@ -78,7 +78,7 @@ export default function ImageModal({ open, onClose, src, alt = "" }) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute -left-3 -top-3 z-10 grid size-7 place-items-center rounded-md bg-black text-white shadow-md transition hover:bg-[var(--brand-primary)] sm:-left-4 sm:-top-4 sm:size-8 md:size-9"
+          className="absolute -start-3 -top-3 z-10 grid size-7 place-items-center rounded-md bg-black text-white shadow-md transition hover:bg-[var(--brand-primary)] sm:-start-4 sm:-top-4 sm:size-8 md:size-9"
         >
           <X size={16} strokeWidth={3.5} className="sm:hidden" />
           <X size={18} strokeWidth={3.5} className="hidden sm:block" />

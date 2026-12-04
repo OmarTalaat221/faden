@@ -2,8 +2,11 @@
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
-export default function ProjectsSection({ projects = [] }) {
+export default async function ProjectsSection({ projects = [] }) {
+  const t = await getTranslations("home.projects");
+
   return (
     <section data-preview-anchor="projects"
       id="projects"
@@ -15,14 +18,13 @@ export default function ProjectsSection({ projects = [] }) {
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              Our Projects
+              {t("eyebrow")}
             </p>
             <h2
               id="projects-heading"
               className="mt-3 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] sm:text-xl md:text-[22px] lg:text-2xl xl:text-[24px]"
             >
-              Discover our projects that reflect our expertise, versatility, and
-              commitment to excellence at every stage.
+              {t("heading")}
             </h2>
           </div>
           <div className="shrink-0">
@@ -31,7 +33,7 @@ export default function ProjectsSection({ projects = [] }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              View Details
+              {t("viewDetails")}
             </ButtonLink>
           </div>
         </div>

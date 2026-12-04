@@ -1,6 +1,7 @@
 import PageBanner from "@/components/common/page-banner";
 import CtaSection from "@/components/common/cta-section";
 import ProjectsGridSection from "./projects-grid-section";
+import { getTranslations } from "next-intl/server";
 import {
   getProjects,
   getProjectCategories,
@@ -8,10 +9,11 @@ import {
 } from "@/lib/projects/data";
 
 export default async function ProjectsPage() {
-  const [projects, categories, PROJECTS_PAGE_META] = await Promise.all([
+  const [projects, categories, PROJECTS_PAGE_META, t] = await Promise.all([
     getProjects(),
     getProjectCategories(),
     getProjectsPageMeta(),
+    getTranslations("projects"),
   ]);
 
   return (
@@ -23,10 +25,10 @@ export default async function ProjectsPage() {
       />
       <ProjectsGridSection projects={projects} categories={categories} />
       <CtaSection
-        title="Ready to start your project?"
-        subtitle="Contact us today for a personalized consultation, and let's bring your construction vision to life."
+        title={t("cta.title")}
+        subtitle={t("cta.subtitle")}
         backgroundImage="/images/faden/start-project-section.webp"
-        primaryButton={{ label: "Contact Us", href: "/contact" }}
+        primaryButton={{ label: t("cta.contactUs"), href: "/contact" }}
         secondaryButton={null}
       />
     </>

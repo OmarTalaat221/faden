@@ -1,7 +1,14 @@
-import Container from "@/components/layout/container";
+"use client";
 
+import Container from "@/components/layout/container";
+import { useTranslations } from "next-intl";
+
+// A client component, not a server one: the dashboard's preview renders this
+// straight from a Client Component (`ContactPreviewClient`), and an async
+// Server Component cannot be imported and rendered from inside client code.
 export default function MapSection({ map }) {
   if (!map) return null;
+  const t = useTranslations("contact");
 
   return (
     <section data-preview-anchor="map" className="relative overflow-hidden bg-white pb-10 sm:pb-10 md:pb-14 lg:pb-16">
@@ -19,7 +26,7 @@ export default function MapSection({ map }) {
         <div className="mt-6 overflow-hidden rounded-lg border border-[var(--border)] md:mt-8">
           <iframe
             src={map.embedUrl}
-            title="FADEN office location on Google Maps"
+            title={t("mapTitle")}
             width="100%"
             height="450"
             style={{ border: 0 }}

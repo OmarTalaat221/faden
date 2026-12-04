@@ -33,6 +33,7 @@
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-accent: var(--brand-accent);
   --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Almarai", "Inter", ui-sans-serif, system-ui, sans-serif;
   --breakpoint-xs: 30rem; /* 480px  → موبايل كبير */
   --breakpoint-sm: 40rem; /* 640px  → افتراضي */
   --breakpoint-md: 48rem; /* 768px  → تابلت */
@@ -126,6 +127,17 @@
   transition-timing-function: linear !important;
 }
 
+
+/* Arabic headings get a second, bolder-weighted font instead of reusing the
+   body one everywhere — the same display/body split Latin type already has
+   with Inter. Scoped to [dir="rtl"] rather than touched into every section
+   file: one rule covers every h1-h4 already used for a title/subtitle. */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4 {
+  font-family: var(--font-heading-arabic), var(--font-arabic);
+}
 
 /* Hide scrollbar for horizontal scroll (mobile chips) */
 .scrollbar-hide {

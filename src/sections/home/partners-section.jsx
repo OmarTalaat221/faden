@@ -5,6 +5,7 @@ import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -19,6 +20,7 @@ import { useEffect, useRef, useState } from "react";
  * tile sized by height keeps a square upload as legible as a wide one.
  */
 export default function PartnersSection({ partner }) {
+  const t = useTranslations("home.partners");
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -64,7 +66,7 @@ export default function PartnersSection({ partner }) {
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-[16px]">
-              {partner.eyebrow || "Partners"}
+              {partner.eyebrow || t("eyebrowFallback")}
             </p>
             <h2
               id="partners-heading"
@@ -79,7 +81,7 @@ export default function PartnersSection({ partner }) {
               variant="outline"
               className="border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
             >
-              View Details
+              {t("viewDetails")}
             </ButtonLink>
           </div>
         </div>
@@ -98,7 +100,7 @@ export default function PartnersSection({ partner }) {
               <motion.div {...rise(0)} className="min-w-0 flex-1 sm:flex-none">
                 <LogoTile
                   src="/images/faden/logo.webp"
-                  alt="FADEN Contracting Company"
+                  alt={t("logoAlt")}
                 />
               </motion.div>
 

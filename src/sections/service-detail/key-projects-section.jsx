@@ -2,6 +2,7 @@
 
 import Container from "@/components/layout/container";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Autoplay, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -9,6 +10,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export default function KeyProjectsSection({ projects = [] }) {
+  const t = useTranslations("services");
+
   if (!projects.length) return null;
 
   return (
@@ -16,10 +19,10 @@ export default function KeyProjectsSection({ projects = [] }) {
       <Container>
         <div className="max-w-3xl">
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
-            Key Projects
+            {t("keyProjects.eyebrow")}
           </p>
           <p className="mt-3 text-base font-normal text-[var(--muted-foreground)] sm:text-lg md:text-xl lg:text-[22px] xl:text-2xl">
-            Explore some of the key projects we&apos;ve proudly delivered.
+            {t("keyProjects.subtitle")}
           </p>
         </div>
         <div className="mt-8 md:mt-10">

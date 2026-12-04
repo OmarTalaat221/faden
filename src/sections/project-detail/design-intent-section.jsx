@@ -3,8 +3,10 @@
 import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 export default function DesignIntentSection({ designIntent }) {
+  const t = useTranslations("projectDetail");
   if (!designIntent) return null;
   const { label, caption, paragraphs = [], image } = designIntent;
 
@@ -38,12 +40,12 @@ export default function DesignIntentSection({ designIntent }) {
             <div className="relative mx-auto w-full max-w-sm">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-4 -right-4 h-full w-full rounded-md border-2 border-[var(--brand-primary)]"
+                className="pointer-events-none absolute bottom-4 -end-4 h-full w-full rounded-md border-2 border-[var(--brand-primary)]"
               />
               <RevealImage className="relative aspect-[4/5] w-full overflow-hidden rounded-md">
                 <Image
                   src={image}
-                  alt={label || "Design intent"}
+                  alt={label || t("designIntent.imageAlt")}
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
                   className="object-cover"

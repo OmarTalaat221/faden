@@ -1,6 +1,7 @@
 "use client";
 
 import Container from "@/components/layout/container";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 function Dot() {
@@ -52,6 +53,7 @@ function InfoList({ items = [] }) {
 }
 
 export default function ProjectInfoSection({ tabs }) {
+  const t = useTranslations("projectDetail");
   const [active, setActive] = useState("details");
 
   if (!tabs) return null;
@@ -74,7 +76,7 @@ export default function ProjectInfoSection({ tabs }) {
                     : "bg-[var(--muted)] text-[var(--muted-foreground)]"
                 }`}
               >
-                Project Details
+                {t("info.projectDetails")}
               </button>
               <button
                 type="button"
@@ -85,12 +87,12 @@ export default function ProjectInfoSection({ tabs }) {
                     : "bg-[var(--muted)] text-[var(--muted-foreground)]"
                 }`}
               >
-                Architectural Composition
+                {t("info.architecturalComposition")}
               </button>
             </div>
           ) : (
             <div className="bg-[var(--brand-primary)] px-5 py-3 text-center text-sm font-semibold text-white sm:text-[15px]">
-              Project Details
+              {t("info.projectDetails")}
             </div>
           )}
 
