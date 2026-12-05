@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import PageBanner from "@/components/common/page-banner";
 import CtaSection from "@/components/common/cta-section";
 import SectionRenderer from "@/sections/service-detail/section-renderer";
@@ -37,9 +38,10 @@ export default async function ServiceDetailPage({ params }) {
   const { slug } = await params;
   // The Services page record carries the banner a service falls back to when
   // it has none of its own.
-  const [service, servicesMeta] = await Promise.all([
+  const [service, servicesMeta, t] = await Promise.all([
     getServiceBySlug(slug),
     getServicesPageMeta(),
+    getTranslations("services.cta"),
   ]);
 
   if (!service) notFound();
@@ -56,7 +58,7 @@ export default async function ServiceDetailPage({ params }) {
       <PageBanner
         title={service.name}
         subtitle={service.bannerSubtitle || service.description}
-        backgroundImage={service.bannerImage || servicesMeta.banner.fallbackImage}
+        backgroundImage={service.bannerImage || servicesMeta?.banner?.fallbackImage}
       />
 
       {beforeProjects.map((section) => (
@@ -72,10 +74,10 @@ export default async function ServiceDetailPage({ params }) {
       ))}
 
       <CtaSection
-        title={service.ctaTitle || `Looking for expert ${service.name} solutions?`}
+        title={service.ctaTitle || t("title", { name: service.name })}
         subtitle={service.ctaSubtitle || service.description}
-        backgroundImage={service.ctaBackgroundImage || "/images/faden/start-project-section.webp"}
-        primaryButton={{ label: "Contact Us", href: "/contact" }}
+        backgroundImage={service.ctaBackgroundImage}
+        primaryButton={{ label: t("contactUs"), href: "/contact" }}
         secondaryButton={null}
       />
     </>

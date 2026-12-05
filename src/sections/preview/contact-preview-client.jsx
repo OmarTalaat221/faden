@@ -20,7 +20,10 @@ export default function ContactPreviewClient({ initial, partnerLogo }) {
         backgroundImage={data.banner?.image}
       />
       <ContactSection info={data.info} form={data.form} />
-      <PartnerContactSection logo={partnerLogo} />
+      <PartnerContactSection
+        partner={data.partner}
+        logo={data.partner?.logo || partnerLogo}
+      />
       <MapSection map={data.map} />
     </main>
   );

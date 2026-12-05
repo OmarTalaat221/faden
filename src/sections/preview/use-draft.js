@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { PREVIEW_MESSAGE, PREVIEW_READY } from "@/lib/preview/bridge";
+import { resolveDraft } from "@/lib/preview/resolve-draft";
 
 /**
  * The record this preview is drawing: what the page was saved as, replaced by
@@ -18,7 +19,7 @@ export default function useDraft(initial) {
   useEffect(() => {
     function onMessage(event) {
       if (event.data?.type !== PREVIEW_MESSAGE) return;
-      if (event.data.project) setDraft(event.data.project);
+      if (event.data.project) setDraft(resolveDraft(event.data.project));
     }
 
     window.addEventListener("message", onMessage);

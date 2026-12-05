@@ -1,16 +1,5 @@
 // The news page: a dated piece of writing with one picture, nothing more.
-//
-// There are two possible stores and this file picks between them on every
-// read. The API is preferred; while it answers 404 — it has no news table
-// yet — the stories come from src/content/news.js in this repo instead.
-//
-// That means the day the endpoint ships, the site switches to it with no
-// code change and nothing to remember. The local file is then dead and can
-// be deleted. See docs/BACKEND-REQUESTS.md section 11.
-//
-// The catch, and it is the whole reason this is a stopgap: nothing in the
-// local file is editable from the dashboard. Until the API has the table,
-// a new story is a code change and a deploy.
+// Stories are written in the dashboard and served by GET /news.
 
 // sanitize-html, not DOMPurify. DOMPurify needs a DOM, so on the server it
 // pulls in jsdom — four megabytes of it — and importing this module brought
@@ -23,10 +12,10 @@ import { getLocale } from "next-intl/server";
 
 import { apiGetOptional } from "@/lib/api";
 import { pickLocaleDeep } from "@/lib/i18n";
-import { LOCAL_NEWS, LOCAL_NEWS_META } from "@/content/news";
 
 /**
- * Every story, newest first. The API's if it has them, this repo's if not.
+ * Every story, newest first. A 404 from an API without the news store is an
+ * empty list, not an error.
  *
  * Cached for the render: the article page reads the list as well as the
  * story, and the homepage band reads it too. The cache is per request, so
@@ -36,38 +25,27 @@ import { LOCAL_NEWS, LOCAL_NEWS_META } from "@/content/news";
 export const getNewsList = cache(async () => {
   const locale = await getLocale();
   const items = await apiGetOptional("/news");
-  const list = Array.isArray(items) ? pickLocaleDeep(items, locale) : LOCAL_NEWS;
+  if (!Array.isArray(items)) return [];
 
-  // Sorted here as well as on the server. The order a reader sees is the
-  // point of a news page, and it should not depend on which of the two
-  // stores answered.
-  return [...list].sort(
+  // Sorted here as well as on the server: the order a reader sees is the
+  // point of a news page.
+  return pickLocaleDeep(items, locale).sort(
     (a, b) => publishedAt(b).getTime() - publishedAt(a).getTime(),
   );
 });
 
-/**
- * One story by its web address. Null when there is no such story.
- *
- * The direct read is tried first so a live API stays the single source of
- * truth; falling back to the list covers the local store, and also means a
- * slug that no longer exists answers null rather than coming back from a
- * file the API has replaced.
- */
+/** One story by its web address. Null when there is no such story. */
 export async function getNewsItem(slug) {
   const locale = await getLocale();
-  const direct = await apiGetOptional(`/news/${encodeURIComponent(slug)}`);
-  if (direct) return pickLocaleDeep(direct, locale);
-
-  const list = await getNewsList();
-  return list.find((item) => item.slug === slug) ?? null;
+  const item = await apiGetOptional(`/news/${encodeURIComponent(slug)}`);
+  return item ? pickLocaleDeep(item, locale) : null;
 }
 
 /** The banner and contact copy at the top of the page. */
 export async function getNewsPageMeta() {
   const locale = await getLocale();
   const meta = await apiGetOptional("/news/meta");
-  return pickLocaleDeep(meta ?? LOCAL_NEWS_META, locale);
+  return pickLocaleDeep(meta ?? {}, locale);
 }
 
 /** The date to show and sort by: the one that was set, else when it was made. */

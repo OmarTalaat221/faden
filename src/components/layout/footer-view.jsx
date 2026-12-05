@@ -154,7 +154,7 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
           <div className="flex items-center gap-4">
             {socialLinks.map((social) => {
               const Icon = SOCIAL_ICONS[social.icon];
-              const isExternal = social.href.startsWith("http");
+              const isExternal = String(social.href ?? "").startsWith("http");
               return (
                 <a
                   key={social.label}

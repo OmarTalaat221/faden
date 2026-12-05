@@ -9,7 +9,10 @@ import useDraft from "@/sections/preview/use-draft";
 export default function ProjectsListPreviewClient({ items, categories, meta }) {
   const draft = useDraft(null);
 
-  const pageMeta = draft?.meta ?? meta ?? {};
+  // A draft may post the record as saved, banner nested, or as the page
+  // reads it, banner flattened; either draws the same.
+  const rawMeta = draft?.meta ?? meta ?? {};
+  const pageMeta = { ...rawMeta, ...(rawMeta.banner ?? {}) };
   const projects = draft?.items ?? items ?? [];
 
   return (
@@ -20,7 +23,11 @@ export default function ProjectsListPreviewClient({ items, categories, meta }) {
         subtitle={pageMeta.subtitle}
         backgroundImage={pageMeta.bannerImage}
       />
-      <ProjectsGridSection projects={projects} categories={categories} />
+      <ProjectsGridSection
+        projects={projects}
+        categories={categories}
+        audienceCopy={pageMeta.audienceCopy}
+      />
     </main>
   );
 }

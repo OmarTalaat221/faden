@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import CtaSection from "@/components/common/cta-section";
 import ProjectHeroSection from "@/sections/project-detail/project-hero-section";
 import OverviewSection from "@/sections/project-detail/overview-section";
@@ -22,12 +23,14 @@ export async function generateMetadata({ params }) {
     return { title: "Project Not Found" };
   }
 
+  const description = project.detail?.overview?.paragraphs?.[0];
+
   return {
     title: project.title,
-    description: project.detail.overview.paragraphs[0],
+    description,
     openGraph: {
       title: project.title,
-      description: project.detail.overview.paragraphs[0],
+      description,
       images: project.img ? [project.img] : [],
     },
   };
@@ -35,11 +38,15 @@ export async function generateMetadata({ params }) {
 
 export default async function ProjectDetailPage({ params }) {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const [project, t] = await Promise.all([
+    getProjectBySlug(slug),
+    getTranslations("projects.cta"),
+  ]);
 
   if (!project) notFound();
 
-  const { detail, relatedProjects } = project;
+  const { relatedProjects } = project;
+  const detail = project.detail ?? {};
 
   return (
     <>
@@ -64,10 +71,9 @@ export default async function ProjectDetailPage({ params }) {
       <MoreProjectsSection projects={relatedProjects} />
 
       <CtaSection
-        title="Ready to start your project?"
-        subtitle="Contact us today for a personalized consultation, and let's bring your construction vision to life."
-        backgroundImage="/images/faden/start-project-section.webp"
-        primaryButton={{ label: "Contact Us", href: "/contact" }}
+        title={t("title")}
+        subtitle={t("subtitle")}
+        primaryButton={{ label: t("contactUs"), href: "/contact" }}
         secondaryButton={null}
       />
     </>

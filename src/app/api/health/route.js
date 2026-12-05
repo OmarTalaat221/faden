@@ -8,9 +8,7 @@
 // It runs on the server on purpose. The API only accepts cross-origin requests
 // from localhost, so the browser cannot call it directly from a real domain.
 
-const API_URL = (
-  process.env.NEXT_PUBLIC_FADEN_API_URL || "https://api.faden.digital/api"
-).replace(/\/$/, "");
+import { API_URL } from "@/lib/api-urls";
 
 // Never cached — the point is to show the state right now.
 export const dynamic = "force-dynamic";
@@ -37,17 +35,25 @@ const ENDPOINTS = [
   "/contact/page",
 ];
 
+// Read with apiGetOptional, which takes a 404 as "the API has not shipped this
+// yet" and renders an empty section. A 404 here is reported, not failed.
+const OPTIONAL_ENDPOINTS = ["/news", "/news/meta"];
+
 function describe(data) {
   if (Array.isArray(data)) return `array(${data.length})`;
   if (data && typeof data === "object") return `object{${Object.keys(data).join(",")}}`;
   return typeof data;
 }
 
-async function check(path) {
+async function check(path, { optional = false } = {}) {
   const startedAt = Date.now();
   try {
     const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
     const ms = Date.now() - startedAt;
+
+    if (res.status === 404 && optional) {
+      return { path, ok: true, status: 404, ms, shape: "not shipped (optional)" };
+    }
 
     if (!res.ok) {
       return { path, ok: false, status: res.status, ms, error: `HTTP ${res.status}` };
@@ -75,7 +81,10 @@ async function check(path) {
 export async function GET() {
   const startedAt = Date.now();
 
-  const results = await Promise.all(ENDPOINTS.map(check));
+  const results = await Promise.all([
+    ...ENDPOINTS.map((path) => check(path)),
+    ...OPTIONAL_ENDPOINTS.map((path) => check(path, { optional: true })),
+  ]);
 
   // The two detail endpoints need a real slug, so they run once the lists are in.
   const projects = results.find((r) => r.path === "/projects");

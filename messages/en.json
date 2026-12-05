@@ -106,6 +106,10 @@
     "keyProjects": {
       "eyebrow": "Key Projects",
       "subtitle": "Explore some of the key projects we've proudly delivered."
+    },
+    "cta": {
+      "title": "Looking for expert {name} solutions?",
+      "contactUs": "Contact Us"
     }
   },
   "home": {
@@ -114,12 +118,6 @@
       "subtitle": "Delivering end-to-end solutions from planning to project completion",
       "cta": "View Projects",
       "imageAlt": "FADEN completed construction project"
-    },
-    "stats": {
-      "years": "Years Excellence",
-      "projectsDelivered": "Projects Delivered",
-      "satisfaction": "Client Satisfaction",
-      "team": "Expert Team"
     },
     "about": {
       "eyebrow": "About Us",
@@ -260,20 +258,6 @@
       "all": "All Projects",
       "corporate": "Companies",
       "individual": "Private Clients"
-    },
-    "audienceCopy": {
-      "all": {
-        "title": "The full record",
-        "body": "Towers, schools, hospitals, treatment plants, road networks and private residences, built across the Kingdom."
-      },
-      "corporate": {
-        "title": "For companies and government",
-        "body": "Developers, ministries and operators. Master plans, infrastructure and facilities, run by one contractor under one contract."
-      },
-      "individual": {
-        "title": "For private clients",
-        "body": "Palaces, villas and private estates, handled end to end by the same senior team, with the discretion a private build asks for."
-      }
     },
     "empty": {
       "message": "No projects match your current filters.",

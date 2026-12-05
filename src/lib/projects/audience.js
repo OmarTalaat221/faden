@@ -2,11 +2,7 @@
 // the services are: a private owner looking for a house should not have to
 // scan past power plants, and a developer should see the whole record.
 //
-// DEMO — the Project table has no audience column, so nothing can be saved
-// against a project yet. Until the API sends `audiences`, a project counts as
-// private when it is named below or when its client says so, and as corporate
-// otherwise. The same reading is mirrored in the dashboard at
-// src/lib/projectAudience.js; change one without the other and they disagree.
+// Each project record carries `audiences`, set in the dashboard.
 
 // The two readers the portfolio is split for. The rule, and the reason the
 // two are not symmetric: a company can commission anything a private client
@@ -28,28 +24,15 @@ export const AUDIENCES = [
 
 export const DEFAULT_AUDIENCE = "corporate";
 
-/** Projects commissioned by a private owner rather than a company or a body. */
-const DEMO_PRIVATE_PROJECTS = new Set([
-  "al-muhaiza-residential-palace",
-  "royal-palace-um-alhamam",
-  "private-residence-complex-vip",
-]);
-
-/** A client name that is a person rather than an organisation. */
-const PRIVATE_CLIENT = /private client|private owner|royal protocol/i;
-
-/** The audiences a project record belongs to, API value first. */
+/**
+ * The audiences a project belongs to. A record saved before the field
+ * existed counts as corporate, which is what the API defaults it to.
+ */
 export function projectAudiencesOf(project) {
-  const fromApi = project?.audiences;
-  if (Array.isArray(fromApi) && fromApi.length) return fromApi;
-
-  const isPrivate =
-    DEMO_PRIVATE_PROJECTS.has(project?.slug) ||
-    PRIVATE_CLIENT.test(project?.client ?? "");
-
-  // A private commission is still work a company could ask for, so it stays in
-  // the corporate list too — the same asymmetry the services use.
-  return isPrivate ? ["corporate", "individual"] : ["corporate"];
+  const audiences = project?.audiences;
+  return Array.isArray(audiences) && audiences.length
+    ? audiences
+    : [DEFAULT_AUDIENCE];
 }
 
 /** The projects on offer to one audience; null means everything. */

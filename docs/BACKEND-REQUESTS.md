@@ -1,5 +1,38 @@
 # What the API needs from here
 
+> **Status (6 December): implemented in `fadenback`, verified end to end on a
+> copy of production data, not yet deployed.** Every numbered section below
+> now carries a **Done** line saying what was built and where it differs from
+> what was asked. The site and the dashboard have already been switched over
+> to the real fields, and their stand-ins deleted.
+>
+> **Deploy in this order:**
+>
+> 1. Deploy the backend.
+> 2. Run `npx prisma migrate deploy`. Production is on the `init` migration;
+>    this applies the five after it (`add_ar_en_translations`,
+>    `backend_requests_updates`, `bilingual_contract`,
+>    `contact_attachment_and_content`, `news`). They move data, they do not
+>    drop it. This was proven on a copy of the live data: projects 19,
+>    services 5, gallery 48, clients 58, equipment 19, all present
+>    afterwards.
+> 3. Check `CORS_ORIGINS`. The built-in list already covers fadensa.com,
+>    faden.sa, their dashboard subdomains and `*.vercel.app`; set the
+>    variable only if the real origins differ, because setting it replaces
+>    that list. Redis no longer blocks boot (a 5 s timeout, then it carries
+>    on and retries), and `trust proxy` is `1`, so the contact form's per-IP
+>    limit sees the visitor's address behind nginx. If there is more than
+>    one proxy in front of the API, raise it.
+> 4. Deploy the site, with `NEXT_PUBLIC_CONTACT_ATTACHMENTS=1` set in that
+>    same deploy.
+> 5. Deploy the dashboard.
+>
+> **Do not push the site or the dashboard before the backend is live.** Both
+> now read the real fields and no longer carry a stand-in, so against
+> today's API the hero figures, the projects audience copy, the partner's
+> contact block, the news page and the services intro would all render
+> empty until the backend catches up.
+
 This is everything the FADEN site and dashboard still want from the backend,
 in one place. None of it is a bug report. The site works today and so does
 the dashboard; what is listed here is content the client cannot change
@@ -46,6 +79,11 @@ these through or move them into real columns in the same change. Dropping
 them silently is the failure mode: nothing errors, the client saves, and the
 value is gone on the next read.
 
+**Done.** Every settings, meta and about schema is `.passthrough()` with
+`z.any()` for its JSON fields, and the update services still deep-merge, so
+these keys survive a save. Checked by saving each page-settings drawer back
+unchanged: the data came back identical.
+
 ---
 
 ## 1. Who each project is for
@@ -81,10 +119,16 @@ Services do **not** need this. The split was on that page too and has been
 taken off: five services are a short enough list to read whole, and splitting
 them only made a private client wonder what they were not being shown.
 
-**Then delete.** Site: `DEMO_PRIVATE_PROJECTS` and `PRIVATE_CLIENT` in
+**Then delete (done).** Site: `DEMO_PRIVATE_PROJECTS` and `PRIVATE_CLIENT` in
 `src/lib/projects/audience.js`, which then reads `project.audiences`.
 Dashboard: `src/lib/projectAudience.js`, and the `DemoTag` on the Projects
 list page comes off so the field becomes an editable multi-select.
+
+**Done.** `Project.audiences String[] @default(["corporate"])`, validated
+against the two values, returned by both public project routes and accepted
+on create and update. The three projects above are seeded as both. The
+backend also added the same column to `Service`; nothing reads or writes it,
+so it is harmless, but it is not needed.
 
 ---
 
@@ -116,10 +160,16 @@ model ProjectsMeta {
 
 Current values to seed are in the files named below.
 
-**Then delete.** Site: `src/lib/services/meta-defaults.js` and
+**Then delete (done).** Site: `src/lib/services/meta-defaults.js` and
 `src/lib/projects/audience-copy.js`. Dashboard: `src/lib/servicesCopy.js` and
 `src/lib/projectsCopy.js`; the read-only `DemoTag` fields in the Services and
 Projects page-settings drawers become ordinary inputs.
+
+**Done.** `intro` and `coreHeading` live on the services page record and
+`audienceCopy` on the projects page record, with the shapes above. The
+migration seeds them with exactly the text the site showed (English, plus
+the Arabic audience copy the site already had), and only where the field
+is still empty.
 
 ---
 
@@ -146,8 +196,15 @@ Two things to settle before seeding:
 Only the Riyadh branch is listed. Their Alexandria and Cairo offices are
 deliberately left off, because Egypt was removed from this site (§8).
 
-**Then delete.** Site: `src/lib/contact/partner-contact.js`. Dashboard:
+**Then delete (done).** Site: `src/lib/contact/partner-contact.js`. Dashboard:
 `src/lib/partnerContact.js`.
+
+**Done.** `partner` lives on the contact page record, read through
+`GET /api/contact/page` and written through `PUT /api/dashboard/contact/page`.
+It is seeded with the site's own values: Global Energy SAE, the
+contact-page Riyadh address, the phone, and the office hours. The two
+questions above, which address is right and what their email is, are still
+open.
 
 ---
 
@@ -164,8 +221,13 @@ model Settings {
 }
 ```
 
-**Then delete.** Dashboard: the notice in
+**Then delete (done).** Dashboard: the notice in
 `src/components/editors/HeroStatsEditor.jsx`.
+
+**Done.** `heroStats` is on the settings record as `[{ value, label }]`,
+replaced whole on save rather than merged. It is seeded with the four figures
+and their English and Arabic labels. The site now reads it as well; before,
+it ignored the field and printed its own copy.
 
 ---
 
@@ -185,9 +247,24 @@ Either widen the validation to accept `application/pdf` with a size limit (the
 current profile is 4.4 MB), or add `POST /api/dashboard/uploads/document`.
 Either is fine; the dashboard will be pointed at whichever you pick.
 
-**Then delete.** Site: `DEMO_COMPANY_PROFILE` in
+**Then delete (done).** Site: `DEMO_COMPANY_PROFILE` in
 `src/sections/about-overview/data.js`. Dashboard: the note on the About page,
 and the text box becomes an upload field.
+
+**Done, both ways.** `POST /api/dashboard/uploads` now takes PNG, JPEG, WebP
+and PDF up to 50 MB, and `POST /api/dashboard/uploads/document` takes PDF
+only and stores it under `uploads/documents`. Every upload is checked by its
+actual bytes rather than its declared type or name, and is stored under the
+extension those bytes show. `intro.companyProfile` is seeded with the
+profile already in the site's `public/docs/`, so the download keeps working
+until the client uploads a new one.
+
+**The public upload routes are gone.** `POST /api/uploads` and its
+sub-routes needed no login, and served back whatever they stored, HTML
+included, from the API's own domain: a stored cross-site scripting hole.
+Nothing on the site used them. They now answer 404; uploads exist only
+behind the dashboard token. Every file under `/uploads` is served with
+`X-Content-Type-Options: nosniff`.
 
 ---
 
@@ -241,6 +318,26 @@ about the existing path changes. The field is hidden behind
 silently drops a visitor's drawing is worse than no control. Set it to `1` in
 the same deploy that ships this, and the dashboard inbox already has the
 column to open what arrives.
+
+**Done, with these limits:**
+
+- `ContactSubmission.attachment String?`.
+- `POST /api/contact/submissions` takes JSON as before, or `multipart/form-data`
+  with the five text fields and one optional file named `attachment`.
+- One file, at most 10 MB. JPEG, PNG, WebP, HEIC, HEIF or PDF, decided by
+  the file's bytes. A PNG name on an HTML file is refused with 400, before
+  anything is saved.
+- Stored under `uploads/contact/`, apart from `media`, with the extension
+  taken from the detected type.
+- 10 messages per IP per hour; the 11th gets 429.
+- Files under `/uploads/contact/` are always served as a download
+  (`Content-Disposition: attachment`, `nosniff`,
+  `Content-Security-Policy: default-src 'none'; sandbox`).
+- If saving the message fails, the stored file is deleted.
+- `attachment` is included in `GET /api/dashboard/contact/submissions`.
+
+Tested by sending a photo from the real Arabic contact form and opening it
+from the dashboard inbox.
 
 ---
 
@@ -319,8 +416,11 @@ create a project without sending something, and it sends the literal string
 Drop the column, or make it nullable and stop requiring it on create.
 Dropping is better.
 
-**Then delete.** Dashboard: `COUNTRY_PLACEHOLDER` in
+**Then delete (done).** Dashboard: `COUNTRY_PLACEHOLDER` in
 `src/data/projects.service.js`, and the `RemovedTag` on the projects pages.
+
+**Done.** The column is dropped. Validation still tolerates a stray
+`country` in a request body and ignores it.
 
 ---
 
@@ -336,6 +436,12 @@ the site does not render it as written. Edit the sentence and both can go.
 **"Our Partners".** `about_partners.banner.title` and `intro.eyebrow` still
 say "Our Partners" where the site says "Partners".
 
+**Done, by migration.** Only the Egypt pairing is removed from the
+description ("…in Saudi Arabia and Egypt…" becomes "…in Saudi Arabia…"),
+using the same phrasings the site used to strip, in English and Arabic; the
+rest of the sentence is kept. "Our Partners" becomes "Partners". The site's
+`EGYPT_PAIRINGS` and the dashboard's rewrite warning are deleted.
+
 ---
 
 ## 9. `CORS_ORIGINS` is not set in production
@@ -350,6 +456,12 @@ the API. Nothing is logged server-side, so it looks like nobody is writing in.
 
 Set `CORS_ORIGINS` on the API host to the site's and the dashboard's real
 origins, comma separated, before launch.
+
+**Done in code.** With `CORS_ORIGINS` unset, the API now accepts fadensa.com,
+faden.sa (with and without `www.`), their `dashboard.` subdomains, any
+localhost and any `*.vercel.app`. Setting the variable replaces that list
+rather than adding to it. A refused origin now gets a normal response
+without CORS headers instead of a 500.
 
 ---
 
@@ -377,9 +489,9 @@ thing on the site that has no table, so this is the one section here that is
 entirely new work rather than a column or a limit.
 
 Everything else is done. The news page, the story pages, the dashboard screen
-and the preview are all built and in the two repos. They do nothing today
-because `GET /news` answers 404, and the site treats that 404 as "not shipped
-yet" and keeps the page hidden rather than showing an empty shell.
+and the preview are all built and in the two repos. The site still treats a
+404 from `GET /news` as "not shipped yet" and shows an empty list rather than
+failing; it no longer has stories of its own to fall back on.
 
 ### The record
 
@@ -473,15 +585,40 @@ No `h1`: the headline is a field of its own and a page gets one.
 ### What happens when you ship it
 
 Nothing needs changing in either front end. The dashboard's News screen stops
-showing "not switched on yet" and becomes the editor. The site's news page
-can then be switched on in the dashboard under **Show or hide pages** — it is
-off by default precisely so that it stays invisible until there is something
-behind it.
+showing "not switched on yet" and becomes the editor. The site's news page is
+**on by default** (it is not in `OFF_BY_DEFAULT` in
+`src/lib/settings/visibility.js`), so it goes live with the seeded stories;
+the client can hide it under **Show or hide pages** in the dashboard.
 
-Two things the client does by hand afterwards, both in the dashboard: add
-**News** to the menu under Site Settings → Navigation, and to the footer's
-quick links if they want it there. Those lists live in the database, so
-neither is a code change.
+One correction to the line above: the site's header menu is hard-coded in
+`src/components/layout/header.jsx`, not read from `settings.navigation`, and
+News is already in it. Only the footer's quick links live in the database;
+add News there in the dashboard if the client wants it in the footer too.
+
+**Done, in the backend's translation-table style.** `News` (slug, image,
+date) with per-language title, excerpt and body, plus a `NewsMeta` singleton
+with per-language banner and cta.
+
+| Route | Does |
+|---|---|
+| `GET /api/news` | every story, newest `date` first |
+| `GET /api/news/meta` | the page's banner and CTA copy |
+| `GET /api/news/:slug` | one story, 404 when there is no such slug |
+| `POST /api/dashboard/news` | create |
+| `PUT /api/dashboard/news/meta` | the page copy |
+| `PUT /api/dashboard/news/:id` | update |
+| `DELETE /api/dashboard/news/:id` | delete |
+
+- `body` is stored exactly as sent.
+- `date` comes back as an ISO string.
+- A slug that is already taken answers 409 with "slug" in the message.
+- With no slug sent, one is made from the English title.
+- An update never changes the slug unless one is sent.
+
+The migration seeds the three stories and the page copy that used to live in
+the site's `src/content/news.js`, which is now deleted, so `/news` looks the
+same the day it ships. Those three stories are placeholders written to show
+the design, not real announcements: the client should replace them.
 
 ---
 
@@ -588,6 +725,43 @@ behaviour (dashboard) are permanent — a record someone never translates
 should still render instead of breaking, in either language. They stay in
 both front ends on purpose.
 
+**Done, stored differently, same contract.** The backend keeps each language
+in its own translation row (`project_translations`, `service_translations`,
+and so on, one row per record per language) rather than `Json` columns. The
+API speaks exactly the shape this section describes:
+
+- **Reading.**
+  - A public GET with no `?locale=` returns each text field as one plain
+    string when the two languages agree or one of them is empty, and as
+    `{ "ar": "…", "en": "…" }` where they differ. That holds inside JSON
+    blobs too, key by key and item by item.
+  - Images, ids, hrefs and the record's slug stay plain strings.
+  - `?locale=en` or `?locale=ar` still returns one language, falling back to
+    the other where a field is empty.
+  - `Accept-Language` no longer changes what a GET returns.
+- **Writing.**
+  - The dashboard's flat bodies are accepted as they are. Every `{ar, en}`
+    value, at any depth, is split into the two language rows.
+  - A plain string is written to both.
+  - A language row that does not exist yet is filled from the other one, so
+    a required title is never stored empty.
+  - Language-neutral writes go to both rows: home-feature picks, a service's
+    sections and key projects, a project's detail.
+  - An explicit `{ "translations": { "en": {…}, "ar": {…} } }` body still
+    works.
+- **Project `client` and `location`** were moved from the base table into
+  the translation rows, so they are bilingual like the title.
+- **Existing data** is copied into the English row on migration; Arabic is
+  read from English until the client types it. The site resolves either
+  form, and the dashboard shows a single string in both boxes, so nothing
+  changes visually on the day it ships.
+- **Ids.** Record ids in routes are no longer validated as UUIDs. The real
+  ids (`prj_…`, `svc-001`, `"1"`) were being refused with 400 on every edit
+  and delete.
+- **Detail routes.** `GET /api/projects/by-slug/:slug` and
+  `GET /api/services/by-slug/:slug`, which both front ends call, are back
+  beside `/:slug`.
+
 ---
 
 ## 13. Uploading more than one picture at a time
@@ -634,6 +808,22 @@ mode, and `ImageArrayEditor` / the Gallery page's "Add" flow can let someone
 pick several files and append all the resulting URLs at once. Nothing else in
 either front end changes until that lands.
 
+**Done.**
+- **The route:** `POST /api/dashboard/uploads/batch`, field `files`, up to 20
+  PNG, JPEG or WebP images of up to 20 MB each.
+  - Each is checked by its bytes.
+  - All or nothing: one bad file rejects the request with 400 and nothing is
+    stored, and a 21st file is refused the same way.
+  - It returns 201 with `{ urls }`.
+  - `/multiple` and `/images` are kept as aliases of the same handler and
+    obey the same limits.
+- **The dashboard side:**
+  - Every photo list (a project's Photos, for example) has an "Upload
+    several" button.
+  - The Gallery page has "Add several photos". It uploads up to 20 at once,
+    then creates one gallery record each, with the file name as a
+    placeholder description in both languages.
+
 ---
 
 ## Two front-end notes, so they are not forgotten
@@ -641,7 +831,7 @@ either front end changes until that lands.
 Neither is your job, but both will be missed if nobody writes them down.
 
 - **Caching is off site-wide** so the client sees dashboard edits on the next
-  refresh: `export const dynamic = "force-dynamic"` in `src/app/layout.js`,
+  refresh: `export const dynamic = "force-dynamic"` in `src/app/[locale]/layout.js`,
   and `cache: "no-store"` in `src/lib/api.js`. Restore
   `{ next: { revalidate: 60 } }` once the content is signed off.
 - **The Saudi Vision 2030 mark** in the footer needs written permission from
@@ -651,6 +841,9 @@ Neither is your job, but both will be missed if nobody writes them down.
 ---
 
 ## Suggested order
+
+All of the list below is now done; it is kept as the record of priorities.
+What is left is the deploy order at the top of this document.
 
 1. §0 — read it before touching any update route.
 2. §9 `CORS_ORIGINS` — the contact form is broken on the live domain without

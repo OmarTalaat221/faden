@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import CtaSection from "@/components/common/cta-section";
 import { requirePageVisible } from "@/lib/settings/data";
@@ -28,7 +29,11 @@ export default async function Page({ params }) {
   await requirePageVisible("news");
 
   const { slug } = await params;
-  const [item, all] = await Promise.all([getNewsItem(slug), getNewsList()]);
+  const [item, all, t] = await Promise.all([
+    getNewsItem(slug),
+    getNewsList(),
+    getTranslations("news.page"),
+  ]);
   if (!item) notFound();
 
   const more = (all ?? []).filter((row) => row.slug !== item.slug).slice(0, 3);
@@ -39,7 +44,7 @@ export default async function Page({ params }) {
       <MoreNewsSection items={more} />
       <CtaSection
         secondaryButton={null}
-        primaryButton={{ label: "Contact Us", href: "/contact" }}
+        primaryButton={{ label: t("contactUs"), href: "/contact" }}
       />
     </>
   );

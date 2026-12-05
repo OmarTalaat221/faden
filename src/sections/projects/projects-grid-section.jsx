@@ -9,7 +9,6 @@ import ProjectsMobileChips from "./projects-mobile-chips";
 import ProjectsPagination from "./projects-pagination";
 import ProjectsAudienceToggle from "./projects-audience-toggle";
 import { AUDIENCES, projectsFor } from "@/lib/projects/audience";
-import { copyForAudience } from "@/lib/projects/audience-copy";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
@@ -21,7 +20,11 @@ const EMPTY_FILTERS = {
 
 const ITEMS_PER_PAGE = 18;
 
-export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], categories = [] }) {
+export default function ProjectsGridSection({
+  projects: PROJECTS_ITEMS = [],
+  categories = [],
+  audienceCopy: audienceCopyByKey,
+}) {
   const t = useTranslations("projects");
   const [sortValue, setSortValue] = useState("default");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -30,7 +33,9 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
   // null means everyone: the portfolio opens on the whole record.
   const [audience, setAudience] = useState(null);
   const reduceMotion = useReducedMotion();
-  const audienceCopy = copyForAudience(t, audience);
+  // Edited per reader on the Projects page settings; a reader with nothing
+  // saved shows no line rather than another reader's.
+  const audienceCopy = audienceCopyByKey?.[audience ?? "all"] ?? {};
 
   // Reset to page 1 when filters/sort change
   useEffect(() => {
@@ -62,9 +67,9 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
 
     switch (sortValue) {
       case "name-asc":
-        return items.sort((a, b) => a.title.localeCompare(b.title));
+        return items.sort((a, b) => String(a.title ?? "").localeCompare(String(b.title ?? "")));
       case "name-desc":
-        return items.sort((a, b) => b.title.localeCompare(a.title));
+        return items.sort((a, b) => String(b.title ?? "").localeCompare(String(a.title ?? "")));
       case "newest":
         return items.sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
@@ -150,12 +155,16 @@ export default function ProjectsGridSection({ projects: PROJECTS_ITEMS = [], cat
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="md:max-w-[36rem]"
               >
-                <h2 className="text-[20px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[23px] md:text-[26px]">
-                  {audienceCopy.title}
-                </h2>
-                <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground sm:text-[14px] md:text-[15px]">
-                  {audienceCopy.body}
-                </p>
+                {audienceCopy.title && (
+                  <h2 className="text-[20px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[23px] md:text-[26px]">
+                    {audienceCopy.title}
+                  </h2>
+                )}
+                {audienceCopy.body && (
+                  <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground sm:text-[14px] md:text-[15px]">
+                    {audienceCopy.body}
+                  </p>
+                )}
               </motion.div>
             </AnimatePresence>
 

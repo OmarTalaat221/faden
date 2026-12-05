@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import CtaSectionView from "@/components/common/cta-section-view";
 import PageBannerView from "@/components/common/page-banner-view";
@@ -8,18 +9,20 @@ import PreviewBadge from "@/sections/preview/preview-badge";
 import KeyProjectsSection from "@/sections/service-detail/key-projects-section";
 import SectionRenderer from "@/sections/service-detail/section-renderer";
 import { PREVIEW_MESSAGE, PREVIEW_READY } from "@/lib/preview/bridge";
+import { resolveDraft } from "@/lib/preview/resolve-draft";
 
 /**
  * A service page drawn from whatever the dashboard last sent, with the site's
  * own sections, so nothing here can drift from what a visitor sees.
  */
 export default function ServicePreviewClient() {
+  const t = useTranslations("services.cta");
   const [service, setService] = useState(null);
 
   useEffect(() => {
     function onMessage(event) {
       if (event.data?.type !== PREVIEW_MESSAGE) return;
-      setService(event.data.project ?? null);
+      setService(resolveDraft(event.data.project) ?? null);
     }
 
     window.addEventListener("message", onMessage);
@@ -72,10 +75,10 @@ export default function ServicePreviewClient() {
       </div>
 
       <CtaSectionView
-        title={service.ctaTitle || `Looking for expert ${service.name} solutions?`}
+        title={service.ctaTitle || t("title", { name: service.name })}
         subtitle={service.ctaSubtitle || service.description}
         backgroundImage={service.ctaBackgroundImage || service.fallbackCtaImage}
-        primaryButton={{ label: "Contact Us", href: "/contact" }}
+        primaryButton={{ label: t("contactUs"), href: "/contact" }}
         secondaryButton={null}
       />
     </main>

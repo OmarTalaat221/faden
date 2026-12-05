@@ -3,7 +3,7 @@ import ContactSection from "@/sections/contact/contact-section";
 import MapSection from "@/sections/contact/map-section";
 import PartnerContactSection from "@/sections/contact/partner-contact-section";
 import { getContactPageData } from "@/lib/contact/data";
-import { siteImage } from "@/lib/site-images";
+import { getPartners } from "@/sections/partners/data";
 
 export const metadata = {
   title: "Contact Us",
@@ -12,19 +12,27 @@ export const metadata = {
 };
 
 export default async function ContactPage() {
-  const data = await getContactPageData();
+  const [data, partners] = await Promise.all([
+    getContactPageData(),
+    getPartners(),
+  ]);
+  const banner = data.banner ?? {};
 
   return (
     <>
       <PageBanner
-        title={data.banner.title}
-        subtitle={data.banner.subtitle}
-        backgroundImage={data.banner.image}
+        title={banner.title}
+        subtitle={banner.subtitle}
+        backgroundImage={banner.image}
       />
 
       <ContactSection info={data.info} form={data.form} />
 
-      <PartnerContactSection logo={await siteImage("partnerLogo")} />
+      {/* The partner's mark is the one saved on the Partners page. */}
+      <PartnerContactSection
+        partner={data.partner}
+        logo={data.partner?.logo || partners.intro?.logo}
+      />
 
       <MapSection map={data.map} />
     </>

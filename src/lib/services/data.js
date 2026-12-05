@@ -1,7 +1,6 @@
 import { getLocale } from "next-intl/server";
-import { apiGet } from "@/lib/api";
+import { apiGet, apiGetOptional } from "@/lib/api";
 import { pickLocaleDeep } from "@/lib/i18n";
-import { withServicesDefaults } from "./meta-defaults";
 
 // ========================================
 // FETCH HELPERS (LIST + PAGE META)
@@ -16,9 +15,7 @@ export async function getAllServices() {
 
 export async function getServicesPageMeta() {
   const locale = await getLocale();
-  // The intro and the core heading have nowhere to live in services_meta yet,
-  // so demo copy fills them in; everything the API sends wins.
-  return pickLocaleDeep(withServicesDefaults(await apiGet("/services/meta")), locale);
+  return pickLocaleDeep(await apiGet("/services/meta"), locale);
 }
 
 // ========================================
@@ -29,7 +26,7 @@ export async function getServicesPageMeta() {
 export async function getServiceBySlug(slug) {
   const locale = await getLocale();
   // The API resolves the shared "Why Choose FADEN" block into `sections`.
-  return pickLocaleDeep(await apiGet(`/services/by-slug/${slug}`), locale);
+  return pickLocaleDeep(await apiGetOptional(`/services/by-slug/${slug}`), locale);
 }
 
 export async function getAllServiceSlugs() {

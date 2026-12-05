@@ -107,9 +107,11 @@ export async function getHomeContent() {
 
     // The newest stories, and nothing to pick in the dashboard: a band that
     // always shows the latest is the only one that stays right without
-    // somebody remembering to come back and change it. Null means the API
-    // has no news store yet, which is an empty band, not an error.
-    news: (news ?? []).slice(0, 6),
+    // somebody remembering to come back and change it.
+    news: news.slice(0, 6),
+
+    // The four figures over the hero, edited in the dashboard.
+    heroStats: Array.isArray(settings?.heroStats) ? settings.heroStats : [],
 
     // Which sections are switched on, set in the dashboard under Visibility.
     sections: getVisibility(settings).homeSections,

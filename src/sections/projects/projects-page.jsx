@@ -23,11 +23,14 @@ export default async function ProjectsPage() {
         subtitle={PROJECTS_PAGE_META.subtitle}
         backgroundImage={PROJECTS_PAGE_META.bannerImage}
       />
-      <ProjectsGridSection projects={projects} categories={categories} />
+      <ProjectsGridSection
+        projects={projects}
+        categories={categories}
+        audienceCopy={PROJECTS_PAGE_META.audienceCopy}
+      />
       <CtaSection
         title={t("cta.title")}
         subtitle={t("cta.subtitle")}
-        backgroundImage="/images/faden/start-project-section.webp"
         primaryButton={{ label: t("cta.contactUs"), href: "/contact" }}
         secondaryButton={null}
       />

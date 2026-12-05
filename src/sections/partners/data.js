@@ -114,13 +114,15 @@ export async function getPartners() {
   const locale = await getLocale();
   const data = pickLocaleDeep(await apiGet("/about/partners"), locale);
 
+  const intro = data.intro ?? {};
+
   return {
     ...data,
     intro: {
-      ...data.intro,
-      logo: data.intro.logo || DEMO_PARTNER_LOGO,
-      image: data.intro.image || DEMO_PARTNER_IMAGE,
-      imageAlt: data.intro.imageAlt || data.intro.title,
+      ...intro,
+      logo: intro.logo || DEMO_PARTNER_LOGO,
+      image: intro.image || DEMO_PARTNER_IMAGE,
+      imageAlt: intro.imageAlt || intro.title,
     },
   };
 }

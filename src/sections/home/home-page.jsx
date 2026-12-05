@@ -32,7 +32,7 @@ export default async function HomePage() {
     <>
       <main>
         <HeroSection />
-        {on.stats && <StatsOverlap />}
+        {on.stats && <StatsOverlap stats={home.heroStats} />}
         {on.about && <AboutSection />}
         {on.whyChoose && <WhyChooseSection whyChoose={home.whyChoose} />}
         {on.services && <ServicesSection services={home.services} />}

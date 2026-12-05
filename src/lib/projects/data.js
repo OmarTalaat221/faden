@@ -1,5 +1,5 @@
 import { getLocale } from "next-intl/server";
-import { apiGet } from "@/lib/api";
+import { apiGet, apiGetOptional } from "@/lib/api";
 import { pickLocaleDeep } from "@/lib/i18n";
 
 // Fixed option lists the filters and sort control render. These are enums
@@ -28,11 +28,15 @@ export async function getProjects() {
   return pickLocaleDeep(await apiGet("/projects"), locale);
 }
 
+/**
+ * The banner copy, flattened to the top level the way the page reads it, and
+ * `audienceCopy` — the line above the grid for each reader, keyed
+ * all / corporate / individual.
+ */
 export async function getProjectsPageMeta() {
   const locale = await getLocale();
-  // The API nests the banner copy one level down.
-  const meta = await apiGet("/projects/meta");
-  return pickLocaleDeep(meta.banner ?? meta, locale);
+  const meta = pickLocaleDeep(await apiGet("/projects/meta"), locale);
+  return { ...(meta.banner ?? {}), audienceCopy: meta.audienceCopy ?? null };
 }
 
 /** One row per service, with a live count of the projects using it. */
@@ -44,7 +48,9 @@ export async function getProjectCategories() {
 /** The project with its detail page and `relatedProjects` resolved. */
 export async function getProjectBySlug(slug) {
   const locale = await getLocale();
-  return pickLocaleDeep(await apiGet(`/projects/by-slug/${slug}`), locale);
+  // A slug with no project is a 404 from the API: null, so the page renders
+  // its not-found state instead of throwing.
+  return pickLocaleDeep(await apiGetOptional(`/projects/by-slug/${slug}`), locale);
 }
 
 export async function getAllProjectSlugs() {

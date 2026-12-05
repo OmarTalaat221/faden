@@ -2,7 +2,6 @@
 
 import ContentIcon from "@/components/common/content-icon";
 import Container from "@/components/layout/container";
-import { DEMO_PARTNER_CONTACT } from "@/lib/contact/partner-contact";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -14,10 +13,12 @@ import { useEffect, useRef, useState } from "react";
  * than mixed into the card above, because a visitor on this page is writing
  * to FADEN: putting two sets of numbers in one column would leave them
  * guessing which to use.
+ *
+ * `partner` is the contact page record's own block, edited beside FADEN's
+ * details in the dashboard. Nothing saved there, nothing drawn here.
  */
-export default function PartnerContactSection({ logo }) {
+export default function PartnerContactSection({ partner, logo }) {
   const t = useTranslations("contact");
-  const partner = DEMO_PARTNER_CONTACT;
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -37,6 +38,11 @@ export default function PartnerContactSection({ logo }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  const items = Array.isArray(partner?.items) ? partner.items : [];
+  if (!partner || (!partner.name && !partner.caption && items.length === 0)) {
+    return null;
+  }
 
   const rise = (delay) => ({
     initial: reduceMotion ? false : { opacity: 0, y: 12 },
@@ -61,7 +67,7 @@ export default function PartnerContactSection({ logo }) {
                 <div className="inline-flex h-[72px] items-center justify-center rounded-[4px] border border-black/[0.08] bg-white px-4 py-3 sm:h-[84px] sm:px-5">
                   <Image
                     src={logo}
-                    alt={partner.name}
+                    alt={partner.name || ""}
                     width={240}
                     height={96}
                     loading="lazy"
@@ -70,27 +76,31 @@ export default function PartnerContactSection({ logo }) {
                 </div>
               )}
 
-              <p className="mt-4 text-sm leading-[1.7] text-[var(--muted-foreground)] sm:text-[15px]">
-                {partner.caption}
-              </p>
+              {partner.caption && (
+                <p className="mt-4 text-sm leading-[1.7] text-[var(--muted-foreground)] sm:text-[15px]">
+                  {partner.caption}
+                </p>
+              )}
 
-              <a
-                href={partner.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] underline decoration-[var(--brand-primary)]/40 underline-offset-[3px] transition-colors hover:decoration-[var(--brand-primary)] sm:text-[15px]"
-              >
-                {partner.websiteLabel}
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </a>
+              {partner.website && (
+                <a
+                  href={partner.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] underline decoration-[var(--brand-primary)]/40 underline-offset-[3px] transition-colors hover:decoration-[var(--brand-primary)] sm:text-[15px]"
+                >
+                  {partner.websiteLabel || partner.website}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+              )}
             </motion.div>
 
             {/* The details themselves, on a divided rail so each one is its
                 own line to scan rather than a paragraph to read. */}
             <ul className="min-w-0 flex-1 divide-y divide-black/[0.07] border-t border-black/[0.07]">
-              {partner.items.map((item, index) => (
+              {items.map((item, index) => (
                 <motion.li
-                  key={item.label}
+                  key={index}
                   {...rise(0.1 + index * 0.08)}
                   className="flex items-start gap-3 py-4 sm:gap-4 sm:py-5"
                 >

@@ -10,6 +10,7 @@ import ProjectInfoSection from "@/sections/project-detail/project-info-section";
 import ProjectPhotosSection from "@/sections/project-detail/project-photos-section";
 import PreviewBadge from "@/sections/preview/preview-badge";
 import { PREVIEW_MESSAGE, PREVIEW_READY } from "@/lib/preview/bridge";
+import { resolveDraft } from "@/lib/preview/resolve-draft";
 
 /**
  * A project page drawn from whatever the dashboard last sent, rather than
@@ -26,7 +27,7 @@ export default function ProjectPreviewClient() {
   useEffect(() => {
     function onMessage(event) {
       if (event.data?.type !== PREVIEW_MESSAGE) return;
-      setProject(event.data.project ?? null);
+      setProject(resolveDraft(event.data.project) ?? null);
     }
 
     window.addEventListener("message", onMessage);
