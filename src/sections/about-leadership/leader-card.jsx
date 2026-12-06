@@ -7,7 +7,7 @@
  */
 export default function LeaderCard({ name, eyebrow, subtitle, image, description }) {
   return (
-    <article className="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-left lg:gap-8">
+    <article className="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-start lg:gap-8">
       {/* Photo + Name */}
       <div className="flex flex-col items-center gap-2 md:shrink-0">
         {/* Circular photo: 90 -> 160 -> 220 */}

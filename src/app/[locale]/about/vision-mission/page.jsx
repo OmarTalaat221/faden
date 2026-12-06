@@ -23,7 +23,7 @@ export default async function VisionMissionPage() {
   const visionMissionData = await getAboutVisionMission();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-[calc(100vh/var(--page-zoom))] bg-white">
       <PageBanner {...visionMissionData.banner} />
       <DriversSection drivers={visionMissionData.drivers} />
       <DifferentSection visionMissionData={visionMissionData} />

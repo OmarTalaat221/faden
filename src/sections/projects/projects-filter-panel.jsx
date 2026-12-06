@@ -146,7 +146,7 @@ export default function ProjectsFilterPanel({
             <button
               type="button"
               onClick={() => setCategoriesOpen((v) => !v)}
-              className="w-full flex items-center justify-between text-left"
+              className="w-full flex items-center justify-between text-start"
             >
               <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">
                 {t("filters.categories")}
@@ -243,7 +243,7 @@ export default function ProjectsFilterPanel({
             <button
               type="button"
               onClick={() => setPartnershipOpen((v) => !v)}
-              className="w-full flex items-center justify-between text-left"
+              className="w-full flex items-center justify-between text-start"
             >
               <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">
                 {t("filters.partnershipType")}

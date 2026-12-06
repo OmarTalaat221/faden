@@ -23,7 +23,7 @@ export default async function LeadershipPage() {
   const leadershipData = await getAboutLeadership();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-[calc(100vh/var(--page-zoom))] bg-white">
       <PageBanner {...leadershipData.banner} />
       <MessagesSection messages={leadershipData.messages} />
       <SubsidiariesSection subsidiaries={leadershipData.subsidiaries} />

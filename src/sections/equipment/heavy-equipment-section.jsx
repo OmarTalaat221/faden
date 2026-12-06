@@ -12,7 +12,7 @@ export default function HeavyEquipmentSection({ equipment = [], heavy = {} }) {
     <section data-preview-anchor="items" className="relative overflow-hidden pb-10 sm:pb-14 md:pb-16 lg:pb-18">
       <Container className="relative z-10">
         {/* Header */}
-        <div className="max-w-3xl text-left">
+        <div className="max-w-3xl text-start">
           {/* Eyebrow - max 16px */}
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
             {eyebrow}

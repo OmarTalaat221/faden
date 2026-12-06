@@ -8,7 +8,7 @@ export default function IntroSection({ intro = {} }) {
   return (
     <section data-preview-anchor="intro" className="relative overflow-hidden py-10 sm:py-10 md:py-14 lg:py-16">
       <Container className="relative z-10">
-        <div className="max-w-4xl text-left">
+        <div className="max-w-4xl text-start">
           {/* Eyebrow - max 16px */}
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
             {eyebrow}

@@ -7,7 +7,7 @@ export default function IntroSection({ galleryMeta }) {
   return (
     <section data-preview-anchor="intro" className="py-7 sm:py-8 md:py-10">
       <Container>
-        <div className="max-w-4xl text-left">
+        <div className="max-w-4xl text-start">
           {/* Eyebrow - max 16px */}
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
             {eyebrow}

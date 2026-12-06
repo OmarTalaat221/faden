@@ -83,7 +83,7 @@ export default function ProjectsControls({
                     setSortOpen(false);
                   }}
                   className={cn(
-                    "w-full text-left px-4 py-2.5 text-[13px] sm:text-[14px]",
+                    "w-full text-start px-4 py-2.5 text-[13px] sm:text-[14px]",
                     "hover:bg-muted transition-colors",
                     sortValue === opt.value
                       ? "bg-brand-accent text-brand-primary font-medium"

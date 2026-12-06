@@ -38,7 +38,7 @@ export default function AccordionItem({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left sm:gap-4 sm:px-5 sm:py-3.5 md:px-6"
+        className="flex w-full items-center gap-3 px-4 py-3 text-start sm:gap-4 sm:px-5 sm:py-3.5 md:px-6"
       >
         <span
           className={cn(

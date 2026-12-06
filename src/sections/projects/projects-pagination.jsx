@@ -49,7 +49,7 @@ export default function ProjectsPagination({ page, totalPages, onPageChange }) {
             : "hover:bg-muted hover:text-brand-primary",
         )}
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={18} className="rtl:rotate-180" />
       </button>
 
       {pagesToShow.map((p, idx) =>
@@ -92,7 +92,7 @@ export default function ProjectsPagination({ page, totalPages, onPageChange }) {
             : "hover:bg-muted hover:text-brand-primary",
         )}
       >
-        <ChevronRight size={18} />
+        <ChevronRight size={18} className="rtl:rotate-180" />
       </button>
     </nav>
   );

@@ -174,7 +174,7 @@ export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryM
                   : "hover:bg-[var(--muted)] hover:text-[var(--brand-primary)]",
               )}
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft size={18} className="rtl:rotate-180" />
             </button>
 
             {pagesToShow.map((p, idx) =>
@@ -217,7 +217,7 @@ export default function GalleryGridSection({ galleryList: GALLERY_LIST, galleryM
                   : "hover:bg-[var(--muted)] hover:text-[var(--brand-primary)]",
               )}
             >
-              <ChevronRight size={18} />
+              <ChevronRight size={18} className="rtl:rotate-180" />
             </button>
           </nav>
         )}

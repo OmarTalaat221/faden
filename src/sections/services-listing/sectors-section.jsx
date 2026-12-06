@@ -116,7 +116,7 @@ export default function SectorsSection({ sectors }) {
                     onFocus={() => setActive(i)}
                     onClick={() => setActive(i)}
                     aria-current={isActive ? "true" : undefined}
-                    className="flex w-full items-center gap-3 border-b border-[var(--foreground)]/12 py-3 text-left sm:gap-4 sm:py-3.5"
+                    className="flex w-full items-center gap-3 border-b border-[var(--foreground)]/12 py-3 text-start sm:gap-4 sm:py-3.5"
                   >
                     <span
                       aria-hidden

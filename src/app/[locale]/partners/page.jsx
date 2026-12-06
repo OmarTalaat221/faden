@@ -28,7 +28,7 @@ export default async function PartnersPage() {
   const partnersData = await getPartners();
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-[calc(100vh/var(--page-zoom))]">
       <PageBanner {...partnersData.banner} />
       <PartnerIntroSection intro={partnersData.intro} />
       <AchievementsSection achievements={partnersData.achievements} />

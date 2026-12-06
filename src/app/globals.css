@@ -61,8 +61,37 @@
     border-color: var(--border);
   }
 
+  /* Big screens (a 2K/4K monitor, a TV in a meeting room) would otherwise
+     show the 1320px layout as a narrow strip with small text in the middle.
+     Past 1800px the whole page is scaled as one, so it always lays out as if
+     the screen were about 1600px wide: same design, same proportions, just
+     larger. Lengths in vh/vw are scaled by zoom too, so anything sized to
+     the screen divides by --page-zoom (see the hero). */
+  :root {
+    --page-zoom: 1;
+  }
+  @media (min-width: 1800px) {
+    :root { --page-zoom: 1.125; }
+  }
+  @media (min-width: 1920px) {
+    :root { --page-zoom: 1.2; }
+  }
+  @media (min-width: 2240px) {
+    :root { --page-zoom: 1.4; }
+  }
+  @media (min-width: 2560px) {
+    :root { --page-zoom: 1.6; }
+  }
+  @media (min-width: 3200px) {
+    :root { --page-zoom: 2; }
+  }
+  @media (min-width: 3840px) {
+    :root { --page-zoom: 2.4; }
+  }
+
   html {
     scroll-behavior: smooth;
+    zoom: var(--page-zoom);
   }
 
   body {

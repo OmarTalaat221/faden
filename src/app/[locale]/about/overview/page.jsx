@@ -31,7 +31,7 @@ export default async function CompanyOverviewPage() {
   ]);
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-[calc(100vh/var(--page-zoom))]">
       <PageBanner {...overviewData.banner} />
       <OverviewIntro intro={overviewData.intro} />
       <OverviewStats stats={overviewData.stats} />

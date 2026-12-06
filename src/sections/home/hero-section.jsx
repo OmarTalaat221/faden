@@ -8,7 +8,7 @@ export default async function HeroSection() {
   return (
     <section data-preview-anchor="hero"
       id="home"
-      className="relative isolate h-screen min-h-[640px] w-full bg-brand-secondary text-white"
+      className="relative isolate h-[calc(100vh/var(--page-zoom))] min-h-[640px] w-full bg-brand-secondary text-white"
     >
       <Image
         src="/images/faden/home-banner.webp"
