@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Almarai, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { fontVariables } from "@/app/fonts";
 import Footer from "@/components/layout/footer";
 import GlobalEnergyLinks from "@/components/common/global-energy-links";
 import WhatsAppButton from "@/components/common/whatsapp-button";
@@ -11,37 +11,6 @@ import { siteImage } from "@/lib/site-images";
 import { getVisibility, hiddenRoutes } from "@/lib/settings/visibility";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
-
-// Paired with Inter for Arabic text. Inter has no Arabic glyphs at all, so
-// this isn't just a style pick, it's the only thing standing between an
-// Arabic page and the browser's default serif fallback. Almarai over Cairo:
-// a cleaner, more neutral corporate grotesk that sits closer to Inter's own
-// weight and x-height instead of Cairo's rounder, more decorative shapes.
-const almarai = Almarai({
-  variable: "--font-almarai",
-  weight: ["300", "400", "700", "800"],
-  subsets: ["arabic", "latin"],
-  display: "swap",
-  preload: false,
-});
-
-// Headings only (see globals.css) — a sturdier, more geometric companion to
-// Almarai's body text, so Arabic titles read with the same two-font contrast
-// the Latin side already gets from Inter's own weight range.
-const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-heading-arabic",
-  weight: ["600", "700"],
-  subsets: ["arabic", "latin"],
-  display: "swap",
-  preload: false,
-});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://faden-wine.vercel.app";
@@ -193,7 +162,7 @@ export default async function LocaleLayout({ children, params }) {
     <html
       lang={locale}
       dir={dir}
-      className={`${inter.variable} ${almarai.variable} ${ibmPlexSansArabic.variable}`}
+      className={fontVariables}
     >
       <head>
         <link

@@ -1,21 +1,16 @@
-import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import GlobalEnergyLinks from "@/components/common/global-energy-links";
 import PreviewAnchors from "@/components/preview/preview-anchors";
-import enMessages from "../../../messages/en.json";
+import { fontVariables } from "@/app/fonts";
 import "../globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
 
 // This tree is shown only inside the dashboard's own preview iframe, never
 // indexed and never linked to from the public site, so it is its own root
-// layout: no header/footer chrome, no locale switching, fixed to English
-// (the dashboard admin's language) regardless of what /ar is doing elsewhere.
+// layout: no header/footer chrome. It is drawn in the language the dashboard
+// asks for with ?locale=ar|en (English when absent); proxy.js turns that into
+// the request's locale, so the saved content, the fixed labels and the draft
+// (resolve-draft.js) all come out in the same language.
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://faden-wine.vercel.app";
 
@@ -30,11 +25,13 @@ export const metadata = {
 // needs restating here now that preview has its own root layout.
 export const dynamic = "force-dynamic";
 
-export default function PreviewLayout({ children }) {
+export default async function PreviewLayout({ children }) {
+  const locale = await getLocale();
+  const rtl = locale === "ar";
   return (
-    <html lang="en" dir="ltr" className={inter.variable}>
-      <body className="font-sans antialiased">
-        <NextIntlClientProvider locale="en" messages={enMessages}>
+    <html lang={locale} dir={rtl ? "rtl" : "ltr"} className={fontVariables}>
+      <body className={rtl ? "font-arabic antialiased" : "font-sans antialiased"}>
+        <NextIntlClientProvider>
           {children}
           <GlobalEnergyLinks />
           <PreviewAnchors />
