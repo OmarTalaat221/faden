@@ -1,9 +1,11 @@
-﻿import RevealImage from "@/components/common/reveal-image";
+import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
-export default async function AboutSection() {
+// `image` is the photo on About -> Overview, so the one picture the client
+// replaces in the dashboard changes both places it appears.
+export default async function AboutSection({ image }) {
   const t = await getTranslations("home.about");
 
   return (
@@ -70,7 +72,7 @@ export default async function AboutSection() {
           "
         >
           <Image
-            src="/images/faden/about-us-section.webp"
+            src={image || "/images/faden/about-us-section.webp"}
             alt={t("imageAlt")}
             fill
             loading="lazy"

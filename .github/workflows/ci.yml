@@ -1,0 +1,35 @@
+# Builds the site on every push to main and every pull request, so a change
+# that would break the build is caught here rather than in Vercel's deploy.
+# Vercel still does the deploying; this is the gate in front of it.
+#
+# Lint is not run yet: the repo has lint errors that predate this workflow.
+# Add `npm run lint` below once `npx eslint .` passes.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Reads the production API (the default for NEXT_PUBLIC_FADEN_API_URL).
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1

@@ -1,7 +1,6 @@
-﻿import { getTranslations } from "next-intl/server";
 import { requirePageVisible } from "@/lib/settings/data";
 import PageBanner from "@/components/common/page-banner";
-import { certificationsData } from "@/sections/about-certifications/data";
+import { getCertifications } from "@/sections/about-certifications/data";
 import IntroSection from "@/sections/about-certifications/intro-section";
 import IsoCertificationsSection from "@/sections/about-certifications/iso-certifications-section";
 import OtherCertificationsSection from "@/sections/about-certifications/other-certifications-section";
@@ -30,23 +29,22 @@ export const metadata = {
 export default async function CertificationsPage() {
   await requirePageVisible("certifications");
 
-  const { banner } = certificationsData;
-  const t = await getTranslations("about.certifications.banner");
+  const { banner, intro, iso, other } = await getCertifications();
 
   return (
     <main className="relative w-full overflow-hidden bg-white">
 
       {/* Page Banner */}
       <PageBanner
-        title={t("title")}
-        subtitle={t("subtitle")}
+        title={banner.title}
+        subtitle={banner.subtitle}
         backgroundImage={banner.backgroundImage}
       />
 
       {/* Content */}
-      <IntroSection />
-      <IsoCertificationsSection />
-      <OtherCertificationsSection />
+      <IntroSection intro={intro} />
+      <IsoCertificationsSection iso={iso} />
+      <OtherCertificationsSection other={other} />
     </main>
   );
 }

@@ -1,20 +1,18 @@
-﻿"use client";
+"use client";
 
 import ImageModal from "@/components/common/image-modal";
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { certificationsData } from "./data";
 
-export default function IsoCertificationsSection() {
+// `iso` is { eyebrow, subtitle, items } from the certifications record; only
+// the button's own words come from messages.
+export default function IsoCertificationsSection({ iso }) {
   const t = useTranslations("about.certifications.isoCertifications");
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const items = t.raw("items").map((item, i) => ({
-    ...item,
-    ...certificationsData.isoCertifications.items[i],
-  }));
+  const items = iso.items;
 
   const openModal = (i) => setActiveIndex(i);
   const closeModal = () => setActiveIndex(-1);
@@ -27,11 +25,11 @@ export default function IsoCertificationsSection() {
         <div className="relative z-10">
           {/* Eyebrow - max 16px */}
           <p className="text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-primary)] sm:text-sm md:text-[15px] lg:text-base">
-            {t("eyebrow")}
+            {iso.eyebrow}
           </p>
           {/* Subtitle - max 24px */}
           <p className="mt-3 text-base font-normal text-[var(--muted-foreground)] sm:text-lg md:text-xl lg:text-[22px] xl:text-2xl">
-            {t("subtitle")}
+            {iso.subtitle}
           </p>
 
           {/* Cards Grid - Desktop 3 | Tablet 2 | Mobile 1 */}
@@ -44,14 +42,16 @@ export default function IsoCertificationsSection() {
                 {/* Certificate badge - half inside, half above (centered on top border) */}
                 <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
                   <div className="relative h-[110px] w-[110px] md:h-[160px] md:w-[160px]">
-                    <Image
-                      src={cert.image}
-                      alt={cert.title}
-                      fill
-                      sizes="(max-width: 768px) 110px, 160px"
-                      className="object-contain"
-                      loading="lazy"
-                    />
+                    {cert.image && (
+                      <Image
+                        src={cert.image}
+                        alt={cert.title}
+                        fill
+                        sizes="(max-width: 768px) 110px, 160px"
+                        className="object-contain"
+                        loading="lazy"
+                      />
+                    )}
                   </div>
                 </div>
 

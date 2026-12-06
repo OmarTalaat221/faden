@@ -1,19 +1,17 @@
-﻿"use client";
+"use client";
 
 import ImageModal from "@/components/common/image-modal";
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { certificationsData } from "./data";
 
-export default function OtherCertificationsSection() {
+// `other` is { eyebrow, subtitle, items } from the certifications record; only
+// the button's own words come from messages.
+export default function OtherCertificationsSection({ other }) {
   const t = useTranslations("about.certifications.otherCertifications");
 
-  const items = t.raw("items").map((item, i) => ({
-    ...item,
-    ...certificationsData.otherCertifications.items[i],
-  }));
+  const items = other.items;
 
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -65,14 +63,16 @@ export default function OtherCertificationsSection() {
             isPortrait ? "aspect-[317/447]" : "aspect-[317/193]"
           }`}
         >
-          <Image
-            src={cert.image}
-            alt={cert.title}
-            fill
-            sizes="317px"
-            className="object-contain object-top"
-            loading="lazy"
-          />
+          {cert.image && (
+            <Image
+              src={cert.image}
+              alt={cert.title}
+              fill
+              sizes="317px"
+              className="object-contain object-top"
+              loading="lazy"
+            />
+          )}
         </div>
       </article>
     );
@@ -83,11 +83,11 @@ export default function OtherCertificationsSection() {
       <Container>
         <div className="relative z-10">
           <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-[var(--brand-primary)] sm:text-xs">
-            {t("eyebrow")}
+            {other.eyebrow}
           </p>
 
           <p className="mt-2 text-base font-normal leading-7 text-[var(--muted-foreground)] sm:text-[17px] md:text-lg">
-            {t("subtitle")}
+            {other.subtitle}
           </p>
 
           {landscapeItems.length > 0 && (

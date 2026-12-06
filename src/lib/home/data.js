@@ -16,6 +16,7 @@ import { getPartners } from "@/sections/partners/data";
 import { getServicesPageMeta } from "@/lib/services/data";
 import { getSettings } from "@/lib/settings/data";
 import { getVisibility } from "@/lib/settings/visibility";
+import { getAboutOverview } from "@/sections/about-overview/data";
 
 /**
  * Picks `ids` out of `rows`, in the order they were chosen. Any id with no
@@ -53,6 +54,7 @@ export async function getHomeContent() {
     settings,
     servicesMeta,
     news,
+    overview,
   ] = await Promise.all([
     apiGet("/home-features"),
     getGalleryList(),
@@ -64,6 +66,7 @@ export async function getHomeContent() {
     getSettings(),
     getServicesPageMeta(),
     getNewsList(),
+    getAboutOverview(),
   ]);
 
   const services = servicesResponse?.items ?? [];
@@ -109,6 +112,10 @@ export async function getHomeContent() {
     // always shows the latest is the only one that stays right without
     // somebody remembering to come back and change it.
     news: news.slice(0, 6),
+
+    // The About band's photo is the one on About -> Overview, not a picture
+    // of its own: the same photo, replaced in one place.
+    aboutImage: overview.intro.image,
 
     // The four figures over the hero, edited in the dashboard.
     heroStats: Array.isArray(settings?.heroStats) ? settings.heroStats : [],
