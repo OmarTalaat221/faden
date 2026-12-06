@@ -206,9 +206,6 @@
     "ourPartner": "Our partner",
     "mapTitle": "FADEN office location on Google Maps",
     "sending": "Sending...",
-    "ariaRemoveFile": "Remove {name}",
-    "attachLabel": "Attach a photo or a drawing",
-    "attachHint": "(optional, up to 10 MB)",
     "errors": {
       "fullNameRequired": "Full name is required",
       "fullNameMinLength": "Name must be at least 2 characters",
@@ -220,6 +217,24 @@
       "subjectMinLength": "Subject must be at least 3 characters",
       "messageRequired": "Message is required",
       "messageMinLength": "Message must be at least 10 characters"
+    },
+    "sendingFiles": "Sending {percent}%",
+    "attachments": {
+      "label": "Attachments",
+      "optional": "(optional)",
+      "drop": "Drag photos or PDFs here, or",
+      "browse": "choose from your device",
+      "release": "Drop the files to attach them",
+      "hint": "Up to {max} files, {size} MB each",
+      "full": "That's the most files one message can carry",
+      "count": "{count} of {max}",
+      "uploading": "{percent}%",
+      "uploaded": "Sent",
+      "remove": "Remove {name}",
+      "tooBig": "{name} is larger than {size} MB",
+      "wrongType": "{name} isn't a photo or a PDF",
+      "tooMany": "Only {max} files can go with one message",
+      "totalTooBig": "Together the files would be over {size} MB"
     }
   },
   "partners": {

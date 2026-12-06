@@ -1,17 +1,20 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Loader2, Paperclip, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 
 import {
-  ACCEPT_ATTRIBUTE,
-  ATTACHMENTS_ENABLED,
-  attachmentError,
-  readableSize,
+  MAX_BYTES,
+  MAX_FILES,
+  MAX_TOTAL_BYTES,
+  attachmentProblem,
+  canPreview,
+  toMb,
 } from "@/lib/contact/attachment";
+import AttachmentUploader from "./attachment-uploader";
 
-// Posts straight to the public submissions endpoint — no auth, and the
+// Posts straight to the public submissions endpoint (no auth), and the
 // message lands in the dashboard's Contact Inbox.
 const API_URL = (
   process.env.NEXT_PUBLIC_FADEN_API_URL || "https://api.faden.digital/api"
@@ -61,37 +64,125 @@ function validate(values, t) {
   return errors;
 }
 
+/**
+ * Sends the form, reporting how much of it has gone. fetch cannot report
+ * upload progress, so a message with files goes through XMLHttpRequest.
+ */
+function send({ url, body, headers, onProgress }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(e.loaded, e.total);
+    };
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        // A proxy refusing the request answers in HTML.
+      }
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.ontimeout = () => reject(new Error("Timed out"));
+    xhr.send(body);
+  });
+}
+
+const fileKey = (file) => `${file.name}:${file.size}:${file.lastModified}`;
+
 export default function ContactForm({ form }) {
   const t = useTranslations("contact");
+  const locale = useLocale();
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const [file, setFile] = useState(null);
-  const fileInputRef = useRef(null);
+  // { id, file, preview } for each attached file, in the order added.
+  const [items, setItems] = useState([]);
+  const [notices, setNotices] = useState([]);
+  const [progress, setProgress] = useState({});
+  const [serverError, setServerError] = useState(null);
+  const nextId = useRef(0);
 
-  const clearFile = () => {
-    setFile(null);
-    setErrors((prev) => ({ ...prev, file: undefined }));
-    // The input keeps its own value, so picking the same file again after a
-    // removal would not fire a change event without this.
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+  // Thumbnails are object URLs; each is let go when its file is.
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+  useEffect(
+    () => () =>
+      itemsRef.current.forEach((item) => item.preview && URL.revokeObjectURL(item.preview)),
+    [],
+  );
 
-  const handleFileChange = (e) => {
-    const picked = e.target.files?.[0] ?? null;
-    if (!picked) return clearFile();
+  const addFiles = (files) => {
+    const next = [...items];
+    const turnedAway = [];
+    let total = next.reduce((sum, item) => sum + item.file.size, 0);
+    const seen = new Set(next.map((item) => fileKey(item.file)));
 
-    const problem = attachmentError(picked);
-    if (problem) {
-      setErrors((prev) => ({ ...prev, file: problem }));
-      setFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      return;
+    for (const file of files) {
+      if (seen.has(fileKey(file))) continue;
+      const problem = attachmentProblem(file);
+      if (problem) {
+        turnedAway.push(
+          t(`attachments.${problem}`, { name: file.name, size: toMb(MAX_BYTES) }),
+        );
+        continue;
+      }
+      if (next.length >= MAX_FILES) {
+        turnedAway.push(t("attachments.tooMany", { max: MAX_FILES }));
+        break;
+      }
+      if (total + file.size > MAX_TOTAL_BYTES) {
+        turnedAway.push(
+          t("attachments.totalTooBig", { name: file.name, size: toMb(MAX_TOTAL_BYTES) }),
+        );
+        continue;
+      }
+      seen.add(fileKey(file));
+      total += file.size;
+      next.push({
+        id: `f${nextId.current++}`,
+        file,
+        preview: canPreview(file) ? URL.createObjectURL(file) : null,
+      });
     }
 
-    setErrors((prev) => ({ ...prev, file: undefined }));
-    setFile(picked);
-    if (status === "success") setStatus("idle");
+    setItems(next);
+    setNotices(turnedAway);
+    if (status === "success" || status === "error") setStatus("idle");
+  };
+
+  const removeFile = (id) => {
+    const gone = items.find((item) => item.id === id);
+    if (gone?.preview) URL.revokeObjectURL(gone.preview);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    setNotices([]);
+  };
+
+  const clearFiles = () => {
+    items.forEach((item) => item.preview && URL.revokeObjectURL(item.preview));
+    setItems([]);
+    setNotices([]);
+    setProgress({});
+  };
+
+  // The request carries the text fields first, then the files in order, so
+  // how far it has got says how far each file has got.
+  const trackProgress = (loaded, total) => {
+    const sizes = items.map((item) => item.file.size);
+    const filesBytes = sizes.reduce((a, b) => a + b, 0);
+    let offset = Math.max(0, total - filesBytes);
+    const next = {};
+    items.forEach((item, i) => {
+      const share = (loaded - offset) / Math.max(1, sizes[i]);
+      next[item.id] = Math.min(1, Math.max(0, share));
+      offset += sizes[i];
+    });
+    setProgress(next);
   };
 
   const handleChange = (e) => {
@@ -113,37 +204,59 @@ export default function ContactForm({ form }) {
     }
 
     setStatus("loading");
+    setServerError(null);
+    setNotices([]);
 
     try {
-      // With a file the message goes as multipart, so the two arrive in one
-      // request and there is no upload left orphaned when a send fails.
-      // Without one it stays JSON, exactly as it always has.
-      const res = file
-        ? await fetch(`${API_URL}/contact/submissions`, {
-            method: "POST",
-            body: (() => {
-              const data = new FormData();
-              Object.entries(values).forEach(([k, v]) => data.append(k, v));
-              data.append("attachment", file, file.name);
-              return data;
-            })(),
-          })
-        : await fetch(`${API_URL}/contact/submissions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(values),
-          });
+      // With files the message goes as multipart, so they all arrive in one
+      // request and nothing is left orphaned when a send fails. Without any
+      // it stays JSON, exactly as it always has.
+      let body;
+      const headers = { "Accept-Language": locale };
+      if (items.length) {
+        body = new FormData();
+        Object.entries(values).forEach(([k, v]) => body.append(k, v));
+        items.forEach((item) => body.append("attachments", item.file, item.file.name));
+        setProgress(Object.fromEntries(items.map((item) => [item.id, 0])));
+      } else {
+        body = JSON.stringify(values);
+        headers["Content-Type"] = "application/json";
+      }
 
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
+      const res = await send({
+        url: `${API_URL}/contact/submissions`,
+        body,
+        headers,
+        onProgress: items.length ? trackProgress : undefined,
+      });
+
+      if (!res.ok) {
+        // The API says in the visitor's language why a file was refused, or
+        // that too many messages came from one place; anything else gets the
+        // form's own error text.
+        const reason = res.data?.error || res.data?.message;
+        if (res.status === 413) setServerError(t("attachments.totalTooBig", { size: toMb(MAX_TOTAL_BYTES) }));
+        else if ((res.status === 400 || res.status === 429) && typeof reason === "string") setServerError(reason);
+        throw new Error(`Submission failed (${res.status})`);
+      }
+
       setStatus("success");
       setValues(INITIAL_VALUES);
-      clearFile();
+      clearFiles();
       setErrors({});
     } catch (err) {
       console.error(err);
+      setProgress({});
       setStatus("error");
     }
   };
+
+  const overallPercent = (() => {
+    const total = items.reduce((sum, item) => sum + item.file.size, 0);
+    if (!total) return 0;
+    const done = items.reduce((sum, item) => sum + (progress[item.id] || 0) * item.file.size, 0);
+    return Math.round((done / total) * 100);
+  })();
 
   const inputBaseClass =
     "w-full rounded-md border bg-white px-3.5 py-2.5 text-sm text-[var(--foreground)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 sm:text-[15px]";
@@ -171,7 +284,7 @@ export default function ContactForm({ form }) {
         noValidate
         className="mt-6 space-y-4 md:mt-7"
       >
-        {/* Full Name + Email — 2 columns on md+ */}
+        {/* Full Name + Email, 2 columns on md+ */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <div>
             <label htmlFor="fullName" className={labelClass}>
@@ -290,58 +403,14 @@ export default function ContactForm({ form }) {
           )}
         </div>
 
-        {/* Attachment. Optional, so it is a quiet row rather than a field
-            with a label the same weight as the required ones. */}
-        {ATTACHMENTS_ENABLED && (
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              id="attachment"
-              accept={ACCEPT_ATTRIBUTE}
-              onChange={handleFileChange}
-              disabled={status === "loading"}
-              className="sr-only"
-            />
-
-            {file ? (
-              <div className="flex items-center gap-3 rounded-md border border-[var(--border)] bg-white px-3.5 py-2.5">
-                <Paperclip className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-                <span className="min-w-0 flex-1 truncate text-sm text-[var(--foreground)]">
-                  {file.name}
-                </span>
-                <span className="shrink-0 text-xs text-[var(--muted-foreground)]">
-                  {readableSize(file.size)}
-                </span>
-                <button
-                  type="button"
-                  onClick={clearFile}
-                  disabled={status === "loading"}
-                  aria-label={t("ariaRemoveFile", { name: file.name })}
-                  className="shrink-0 rounded p-1 text-[var(--muted-foreground)] transition-colors hover:text-[var(--brand-primary)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
-              <label
-                htmlFor="attachment"
-                className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--brand-primary)]"
-              >
-                <Paperclip className="h-4 w-4" />
-                <span>
-                  {t("attachLabel")}
-                  <span className="text-[var(--muted-foreground)]">
-                    {" "}
-                    {t("attachHint")}
-                  </span>
-                </span>
-              </label>
-            )}
-
-            {errors.file && <p className={errorClass}>{errors.file}</p>}
-          </div>
-        )}
+        <AttachmentUploader
+          items={items}
+          onAdd={addFiles}
+          onRemove={removeFile}
+          progress={progress}
+          sending={status === "loading"}
+          notices={notices}
+        />
 
         {/* Status messages */}
         {status === "success" && (
@@ -360,7 +429,10 @@ export default function ContactForm({ form }) {
             className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{form.errorMessage}</span>
+            <span>
+              {form.errorMessage}
+              {serverError && <span className="mt-0.5 block text-red-700/90">{serverError}</span>}
+            </span>
           </div>
         )}
 
@@ -373,7 +445,7 @@ export default function ContactForm({ form }) {
           {status === "loading" ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              {t("sending")}
+              {items.length ? t("sendingFiles", { percent: overallPercent }) : t("sending")}
             </>
           ) : (
             form.submitLabel

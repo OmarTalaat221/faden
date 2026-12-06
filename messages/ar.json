@@ -206,9 +206,6 @@
     "ourPartner": "شريكنا",
     "mapTitle": "موقع مكتب فادن على خرائط جوجل",
     "sending": "جارٍ الإرسال...",
-    "ariaRemoveFile": "إزالة {name}",
-    "attachLabel": "إرفاق صورة أو رسم",
-    "attachHint": "(اختياري، حتى 10 ميغابايت)",
     "errors": {
       "fullNameRequired": "الاسم الكامل مطلوب",
       "fullNameMinLength": "يجب أن يتكون الاسم من حرفين على الأقل",
@@ -220,6 +217,24 @@
       "subjectMinLength": "يجب أن يتكون الموضوع من 3 أحرف على الأقل",
       "messageRequired": "الرسالة مطلوبة",
       "messageMinLength": "يجب أن تتكون الرسالة من 10 أحرف على الأقل"
+    },
+    "sendingFiles": "جارٍ الإرسال {percent}%",
+    "attachments": {
+      "label": "المرفقات",
+      "optional": "(اختياري)",
+      "drop": "اسحب الصور أو ملفات PDF إلى هنا، أو",
+      "browse": "اخترها من جهازك",
+      "release": "أفلت الملفات لإرفاقها",
+      "hint": "حتى {max} ملفات، {size} ميجابايت للملف",
+      "full": "وصلت إلى أقصى عدد من الملفات للرسالة الواحدة",
+      "count": "{count} من {max}",
+      "uploading": "{percent}%",
+      "uploaded": "تم الإرسال",
+      "remove": "إزالة {name}",
+      "tooBig": "{name} أكبر من {size} ميجابايت",
+      "wrongType": "{name} ليس صورة أو ملف PDF",
+      "tooMany": "يمكن إرسال {max} ملفات فقط مع الرسالة الواحدة",
+      "totalTooBig": "حجم الملفات مجتمعة سيتجاوز {size} ميجابايت"
     }
   },
   "partners": {

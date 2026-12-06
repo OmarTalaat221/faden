@@ -1,21 +1,15 @@
-// What the contact form will accept as an attachment, and whether it may
-// offer one at all.
-//
-// The switch is off until the API can take a file. Today
-// POST /api/contact/submissions accepts five named fields and drops anything
-// else, and the only upload endpoint needs a dashboard token, which a public
-// page cannot be given. A control that silently discards a visitor's drawing
-// is worse than no control, so until the endpoint exists the field is not
-// drawn. See docs/BACKEND-REQUESTS.md.
-//
-// Turn it on with NEXT_PUBLIC_CONTACT_ATTACHMENTS=1 in the same deploy that
-// ships the API change.
+// What the contact form accepts as attachments. The same numbers are checked
+// again by the API (fadenback: src/Modules/Website/contact/contact.validation.ts),
+// so a file this lets through is never refused there for its size or count.
 
-export const ATTACHMENTS_ENABLED =
-  process.env.NEXT_PUBLIC_CONTACT_ATTACHMENTS === "1";
-
-/** Ten megabytes. Anything a visitor sends from a phone fits inside it. */
+/** Ten megabytes a file. Anything a visitor sends from a phone fits inside it. */
 export const MAX_BYTES = 10 * 1024 * 1024;
+
+/** How many files one message may carry. */
+export const MAX_FILES = 5;
+
+/** All the files of one message together. */
+export const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 
 export const ACCEPTED_TYPES = [
   "image/jpeg",
@@ -28,6 +22,9 @@ export const ACCEPTED_TYPES = [
 
 export const ACCEPT_ATTRIBUTE = ".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf";
 
+/** Megabytes as a whole number, for the limits shown to a visitor. */
+export const toMb = (bytes) => Math.round(bytes / (1024 * 1024));
+
 /** A size a person can read, rather than a count of bytes. */
 export function readableSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -35,16 +32,23 @@ export function readableSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** Why this file cannot be sent, or nothing when it can. */
-export function attachmentError(file) {
-  if (!file) return null;
-  if (file.size > MAX_BYTES) {
-    return `That file is ${readableSize(file.size)}. The limit is ${readableSize(MAX_BYTES)}.`;
-  }
+export const isPdf = (file) =>
+  file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+
+// Pictures the browser can draw as a thumbnail. HEIC only opens in Safari,
+// so it gets the same icon as a PDF rather than a broken image.
+export const canPreview = (file) =>
+  ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+
+/**
+ * Why this file cannot be added, as a message key, or null when it can.
+ * Count and combined size depend on what is already attached, so they are
+ * checked where the list is kept.
+ */
+export function attachmentProblem(file) {
+  if (file.size > MAX_BYTES) return "tooBig";
   // Some browsers report no type for HEIC, so the extension is the fallback.
   const byExtension = /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(file.name);
-  if (!ACCEPTED_TYPES.includes(file.type) && !byExtension) {
-    return "Attach a photo or a PDF.";
-  }
+  if (!ACCEPTED_TYPES.includes(file.type) && !byExtension) return "wrongType";
   return null;
 }
