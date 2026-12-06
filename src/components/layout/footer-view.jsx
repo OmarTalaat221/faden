@@ -122,13 +122,14 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
               <a
                 href={telHref(contact.phone)}
                 className="flex items-center gap-3 transition-colors hover:text-[var(--brand-primary)]"
-                dir="ltr"
               >
                 <Phone
                   size={18}
                   className="shrink-0 text-[var(--brand-primary)]"
                 />
-                <span>{contact.phone}</span>
+                {/* Only the number reads left to right; the row keeps the page direction
+                    so the icon sits on the same side as the others. */}
+                <span dir="ltr">{contact.phone}</span>
               </a>
             </li>
             <li>
@@ -140,7 +141,7 @@ export default function FooterView({ settings, visionMark, hiddenRoutes = [] }) 
                   size={18}
                   className="shrink-0 text-[var(--brand-primary)]"
                 />
-                <span>{contact.email}</span>
+                <span dir="ltr">{contact.email}</span>
               </a>
             </li>
           </ul>

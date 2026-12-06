@@ -32,6 +32,9 @@ export default function ContactInfo({ info }) {
                 {item.href ? (
                   <a
                     href={item.href}
+                    // Numbers and addresses read left to right inside an Arabic page,
+                    // or the "+" of a phone number lands at the wrong end.
+                    dir={/^(tel|mailto):/.test(item.href) ? "ltr" : undefined}
                     className="mt-0.5 inline-block whitespace-pre-line text-sm text-[var(--muted-foreground)] underline underline-offset-2 decoration-1 transition-colors hover:text-[var(--brand-primary)] sm:text-[15px] md:text-base"
                   >
                     {item.value}
