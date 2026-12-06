@@ -24,10 +24,13 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          # 24, not 22: the lockfile is written by npm 11, and the npm 10 that
-          # ships with Node 22 rejects it as out of sync.
+          # Node 24 with npm pinned to the version that writes this lockfile:
+          # other npm releases (the npm 10 in Node 22, newer 11.x) reject it as
+          # missing optional wasm-only packages (@emnapi/*).
           node-version: 24
           cache: npm
+
+      - run: npm install -g npm@11.6.2
 
       - run: npm ci
 
