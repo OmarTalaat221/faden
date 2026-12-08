@@ -2,6 +2,7 @@
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 
 export default async function ProjectsSection({ projects = [] }) {
@@ -41,7 +42,11 @@ export default async function ProjectsSection({ projects = [] }) {
         {/* Projects Grid */}
         <div className="relative z-10 mt-10 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-7">
           {projects.map((project, index) => (
-            <article key={project.id} className="group flex flex-col">
+            <Link
+              key={project.id}
+              href={project.slug ? `/projects/${project.slug}` : "/projects"}
+              className="group flex flex-col rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-primary)]"
+            >
               <RevealImage
                 delay={index * 150}
                 className="aspect-[4/3] w-full overflow-hidden rounded-[6px]"
@@ -55,13 +60,13 @@ export default async function ProjectsSection({ projects = [] }) {
                   loading="lazy"
                 />
               </RevealImage>
-              <h3 className="mt-5 text-base font-semibold text-[var(--foreground)] sm:text-lg lg:text-xl">
+              <h3 className="mt-5 text-base font-semibold text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-primary)] sm:text-lg lg:text-xl">
                 {project.title}
               </h3>
               <p className="mt-2 text-sm text-[var(--muted-foreground)] sm:text-[15px]">
                 {project.category}
               </p>
-            </article>
+            </Link>
           ))}
         </div>
       </Container>

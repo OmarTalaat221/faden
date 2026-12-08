@@ -4,6 +4,7 @@ import RevealImage from "@/components/common/reveal-image";
 import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -71,7 +72,10 @@ export default function ServicesSection({ services = [] }) {
           >
             {services.map((service, index) => (
               <SwiperSlide key={service.id}>
-                <article className="group flex flex-col">
+                <Link
+                  href={service.slug ? `/services/${service.slug}` : "/services"}
+                  className="group flex flex-col rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-primary)]"
+                >
                   <RevealImage
                     delay={index * 150}
                     className="aspect-[4/3] w-full overflow-hidden rounded-[6px]"
@@ -85,10 +89,10 @@ export default function ServicesSection({ services = [] }) {
                       loading="lazy"
                     />
                   </RevealImage>
-                  <h3 className="mt-5 text-base font-semibold text-[var(--foreground)] sm:text-lg lg:text-xl">
+                  <h3 className="mt-5 text-base font-semibold text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-primary)] sm:text-lg lg:text-xl">
                     {service.title}
                   </h3>
-                </article>
+                </Link>
               </SwiperSlide>
             ))}
           </Swiper>
