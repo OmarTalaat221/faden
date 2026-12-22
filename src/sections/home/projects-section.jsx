@@ -3,6 +3,7 @@ import Container from "@/components/layout/container";
 import ButtonLink from "@/components/ui/button-link";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import ProjectStatus from "@/components/common/project-status";
 import { getTranslations } from "next-intl/server";
 
 export default async function ProjectsSection({ projects = [] }) {
@@ -63,9 +64,12 @@ export default async function ProjectsSection({ projects = [] }) {
               <h3 className="mt-5 text-base font-semibold text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-primary)] sm:text-lg lg:text-xl">
                 {project.title}
               </h3>
-              <p className="mt-2 text-sm text-[var(--muted-foreground)] sm:text-[15px]">
-                {project.category}
-              </p>
+              <div className="mt-2 flex items-center justify-between gap-3 text-sm sm:text-[15px]">
+                <p className="min-w-0 truncate text-[var(--muted-foreground)]">
+                  {project.category}
+                </p>
+                <ProjectStatus status={project.status} />
+              </div>
             </Link>
           ))}
         </div>

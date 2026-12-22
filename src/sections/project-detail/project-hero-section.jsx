@@ -3,6 +3,7 @@
 import Container from "@/components/layout/container";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
+import ProjectStatus from "@/components/common/project-status";
 
 export default function ProjectHeroSection({ project }) {
   return (
@@ -21,10 +22,15 @@ export default function ProjectHeroSection({ project }) {
         <h1 className="mt-6 text-2xl font-semibold text-[var(--foreground)] sm:mt-7 sm:text-3xl md:mt-8 md:text-4xl lg:text-[42px]">
           {project.title}
         </h1>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] sm:text-base md:text-[17px]">
-          <MapPin size={16} className="shrink-0 text-[var(--brand-primary)]" />
-          {project.location}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ProjectStatus status={project.status} className="text-sm sm:text-base md:text-[17px]" />
+          {project.location && (
+            <p className="flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] sm:text-base md:text-[17px]">
+              <MapPin size={16} className="shrink-0 text-[var(--brand-primary)]" />
+              {project.location}
+            </p>
+          )}
+        </div>
       </Container>
     </section>
   );

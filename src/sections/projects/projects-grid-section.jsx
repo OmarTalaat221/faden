@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 const EMPTY_FILTERS = {
   categories: [],
   partnershipTypes: [],
+  statuses: [],
   withoutImages: false,
 };
 
@@ -46,6 +47,7 @@ export default function ProjectsGridSection({
   const activeFiltersCount =
     filters.categories.length +
     filters.partnershipTypes.length +
+    (filters.statuses?.length ?? 0) +
     (filters.withoutImages ? 1 : 0);
 
   const filteredProjects = useMemo(() => {
@@ -59,6 +61,10 @@ export default function ProjectsGridSection({
       items = items.filter((p) =>
         filters.partnershipTypes.includes(p.partnershipType),
       );
+    }
+
+    if (filters.statuses?.length > 0) {
+      items = items.filter((p) => filters.statuses.includes(p.status));
     }
 
     if (filters.withoutImages) {

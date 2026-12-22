@@ -79,6 +79,7 @@ export async function getHomeContent() {
     projects: pick("projects", projects, features.projects).map((p) => ({
       id: p.id,
       slug: p.slug,
+      status: p.status,
       title: p.title,
       category: p.service?.name ?? "",
       image: p.img,

@@ -252,7 +252,8 @@
       "apply": "Apply",
       "reset": "Reset",
       "closeAriaLabel": "Close filters",
-      "dialogAriaLabel": "Filter projects"
+      "dialogAriaLabel": "Filter projects",
+      "status": "Status"
     },
     "controls": {
       "sortBy": "Sort by :",
@@ -293,6 +294,10 @@
       "title": "Ready to start your project?",
       "subtitle": "Contact us today for a personalized consultation, and let's bring your construction vision to life.",
       "contactUs": "Contact Us"
+    },
+    "status": {
+      "finished": "Completed",
+      "inProgress": "In progress"
     }
   },
   "projectDetail": {

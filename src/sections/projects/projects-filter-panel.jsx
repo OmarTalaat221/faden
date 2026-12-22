@@ -4,16 +4,25 @@ import { useEffect, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { PROJECTS_PARTNERSHIP_TYPES } from "@/lib/projects/data";
+import {
+  PROJECTS_PARTNERSHIP_TYPES,
+  PROJECTS_STATUS_OPTIONS,
+} from "@/lib/projects/data";
 
 const PARTNERSHIP_KEYS = {
   "Faden Only": "fadenOnly",
   "With Global Energy": "withGlobalEnergy",
 };
 
+const STATUS_KEYS = {
+  Finished: "finished",
+  "In Progress": "inProgress",
+};
+
 const EMPTY_FILTERS = {
   categories: [],
   partnershipTypes: [],
+  statuses: [],
   withoutImages: false,
 };
 
@@ -29,6 +38,7 @@ export default function ProjectsFilterPanel({
   const [draft, setDraft] = useState(appliedFilters || EMPTY_FILTERS);
   const [categoriesOpen, setCategoriesOpen] = useState(true);
   const [partnershipOpen, setPartnershipOpen] = useState(true);
+  const [statusOpen, setStatusOpen] = useState(true);
 
   // Sync draft when panel opens
   useEffect(() => {
@@ -84,6 +94,18 @@ export default function ProjectsFilterPanel({
         partnershipTypes: has
           ? prev.partnershipTypes.filter((t) => t !== type)
           : [...prev.partnershipTypes, type],
+      };
+    });
+  };
+
+  const toggleStatus = (status) => {
+    setDraft((prev) => {
+      const current = prev.statuses ?? [];
+      return {
+        ...prev,
+        statuses: current.includes(status)
+          ? current.filter((s) => s !== status)
+          : [...current, status],
       };
     });
   };
@@ -293,6 +315,69 @@ export default function ProjectsFilterPanel({
                       />
                       <span className="text-[13px] sm:text-[14px] text-foreground">
                         {t(`partnership.${PARTNERSHIP_KEYS[type] ?? type}`)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Status: finished or still being built */}
+          <div className="border-b border-border py-5">
+            <button
+              type="button"
+              onClick={() => setStatusOpen((v) => !v)}
+              className="w-full flex items-center justify-between text-start"
+            >
+              <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">
+                {t("filters.status")}
+              </span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-foreground transition-transform",
+                  statusOpen && "rotate-180",
+                )}
+              />
+            </button>
+
+            {statusOpen && (
+              <div className="mt-4 space-y-3">
+                {PROJECTS_STATUS_OPTIONS.map((type) => {
+                  const checked = (draft.statuses ?? []).includes(type);
+                  return (
+                    <label
+                      key={type}
+                      className="flex items-center gap-3 cursor-pointer group"
+                    >
+                      <span
+                        className={cn(
+                          "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border transition-colors",
+                          checked
+                            ? "bg-brand-primary border-brand-primary"
+                            : "bg-white border-border group-hover:border-foreground/40",
+                        )}
+                      >
+                        {checked && (
+                          <svg
+                            className="h-3 w-3 text-white"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            viewBox="0 0 24 24"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        )}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleStatus(type)}
+                        className="sr-only"
+                      />
+                      <span className="text-[13px] sm:text-[14px] text-foreground">
+                        {t(`status.${STATUS_KEYS[type]}`)}
                       </span>
                     </label>
                   );
